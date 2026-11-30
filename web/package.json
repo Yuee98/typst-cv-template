@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "pnpm sync:typst-assets && node scripts/run-next-mode.mjs dev server",
+    "dev:sandbox": "pnpm sync:typst-assets && node scripts/run-dev-sandbox.mjs",
     "build": "pnpm build:server",
     "build:server": "pnpm sync:typst-assets && node scripts/run-next-mode.mjs build server",
     "build:static": "pnpm sync:typst-assets && node scripts/run-next-mode.mjs build static",

@@ -5,6 +5,7 @@
   "packageManager": "pnpm@11.7.0",
   "scripts": {
     "dev": "pnpm --filter web dev",
+    "dev:sandbox": "pnpm --filter web dev:sandbox",
     "build": "pnpm --filter web build",
     "build:server": "pnpm --filter web build:server",
     "build:static": "pnpm --filter web build:static",
