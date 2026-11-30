@@ -52,12 +52,12 @@ export function ResponsiveLibrary({
   return <div className="library-column h-full min-h-0 shrink-0" data-docked={docked ? "true" : "false"}>
     {docked ? children(true) : <Root open={open} onOpenChange={onOpenChange}>
       <Portal>
-        <Overlay data-library-overlay className={`${styles.overlay} fixed inset-0 z-50 bg-black/50 print:hidden`} />
+        <Overlay data-library-overlay className={`${styles.overlay} fixed inset-0 z-50 bg-zinc-950/25 dark:bg-black/55 print:hidden`} />
         <Content
           aria-modal="true"
           aria-describedby={undefined}
           onCloseAutoFocus={restoreTriggerFocus}
-          className={`${styles.drawer} library-drawer fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(22rem,calc(100vw-2rem))] flex-col border-r border-border bg-surface text-foreground outline-none print:hidden`}
+          className={`${styles.drawer} library-drawer library-drawer-surface fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(22rem,calc(100vw-2rem))] flex-col border-r border-border text-foreground outline-none print:hidden`}
         >
           <Title className="sr-only">{title}</Title>
           <div className="min-h-0 flex-1 overflow-hidden">{children(false)}</div>

@@ -7,8 +7,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-hidden
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="absolute -top-48 -left-40 size-[64rem] rounded-full bg-sky-400/[0.08] blur-[128px] dark:bg-blue-600/[0.18]" />
-        <div className="absolute -bottom-56 -right-40 size-[64rem] rounded-full bg-violet-400/[0.07] blur-[128px] dark:bg-rose-500/[0.14]" />
+        <div className="absolute -top-48 -left-40 size-[64rem] rounded-full bg-sky-400/[0.15] blur-[128px] dark:bg-blue-600/[0.18]" />
+        <div className="absolute -bottom-56 -right-40 size-[64rem] rounded-full bg-violet-400/[0.13] blur-[128px] dark:bg-rose-500/[0.14]" />
       </div>
       <div className="cv-app-shell-inner relative mx-auto flex w-full max-w-[1800px] flex-col gap-4 px-4 pb-4">
         {children}

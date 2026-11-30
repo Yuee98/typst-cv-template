@@ -152,7 +152,7 @@ export function DropdownMenuContent({
         collisionPadding={collisionPadding}
         onCloseAutoFocus={composeEventHandlers(onCloseAutoFocus, handleCloseAutoFocus)}
         className={cn(
-          "dropdown-menu-content z-50 min-w-40 max-h-[calc(100vh-1rem)] max-w-[calc(100vw-1rem)] overflow-auto rounded-lg border border-border bg-surface p-1 text-foreground shadow-lg outline-none dark:border-border-strong dark:shadow-2xl dark:shadow-black/50",
+          "dropdown-menu-content z-50 min-w-40 max-h-[calc(100vh-1rem)] max-w-[calc(100vw-1rem)] overflow-auto rounded-lg border border-border p-1 text-foreground shadow-lg outline-none dark:border-border-strong dark:shadow-2xl dark:shadow-black/50",
           className,
         )}
         {...props}
