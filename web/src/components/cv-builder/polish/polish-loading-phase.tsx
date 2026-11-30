@@ -16,11 +16,11 @@ export function PolishLoadingPhase() {
         <Loader2 className="size-4 animate-spin" aria-hidden />
         {t("loading.title")}
       </div>
-      <div className="space-y-2" aria-hidden>
-        <div className="h-3 w-3/4 animate-pulse rounded bg-surface-hover" />
-        <div className="h-3 w-full animate-pulse rounded bg-surface-hover" />
-        <div className="h-3 w-5/6 animate-pulse rounded bg-surface-hover" />
-        <div className="h-3 w-2/3 animate-pulse rounded bg-surface-hover" />
+      <div className="space-y-2.5" aria-hidden>
+        <div className="h-3 w-3/4 animate-pulse rounded bg-border dark:bg-white/[0.1]" />
+        <div className="h-3 w-full animate-pulse rounded bg-border dark:bg-white/[0.1]" />
+        <div className="h-3 w-5/6 animate-pulse rounded bg-border dark:bg-white/[0.1]" />
+        <div className="h-3 w-2/3 animate-pulse rounded bg-border dark:bg-white/[0.1]" />
       </div>
       <p className="text-xs leading-5 text-foreground-subtle">{t("loading.cancelHint")}</p>
     </div>

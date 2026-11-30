@@ -71,7 +71,7 @@ export function PolishPreviewPhase({
         <Accordion
           type="multiple"
           defaultValue={groups.map((group) => group.key)}
-          className="rounded-md border border-border px-3"
+          className="rounded-lg border border-border bg-surface px-3.5 [&>:last-child]:border-b-0 dark:bg-white/[0.02]"
         >
           {groups.map((group, groupIndex) => (
             <AccordionItem key={group.key} value={group.key}>
@@ -142,7 +142,7 @@ function PolishItemCard({
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-foreground-muted">
+        <span className="flex items-center gap-2 text-xs font-medium text-foreground-muted">
           {item.state === "accepted" && (
             <span className="inline-flex items-center gap-1 text-success-foreground">
               <Check className="size-3.5" aria-hidden />

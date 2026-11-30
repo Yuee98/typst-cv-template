@@ -6,10 +6,20 @@ type FieldProps = {
   children: ReactNode;
 };
 
-export function Field({ label, children }: FieldProps) {
+export function Field({ label, htmlFor, children }: FieldProps) {
+  if (htmlFor) {
+    return (
+      <div className="space-y-1.5">
+        <label htmlFor={htmlFor} className="block text-xs font-medium text-foreground-muted">
+          {label}
+        </label>
+        {children}
+      </div>
+    );
+  }
   return (
     <label className="block space-y-1.5">
-      <span className="block text-xs font-medium uppercase tracking-wide text-foreground-muted">
+      <span className="block text-xs font-medium text-foreground-muted">
         {label}
       </span>
       {children}

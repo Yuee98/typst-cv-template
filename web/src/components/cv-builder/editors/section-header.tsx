@@ -28,19 +28,19 @@ export function SectionHeader({ name, actions }: { name: string; actions?: React
       <Field label={t("Shared.sectionTitle")}>
         <Input {...register(fieldPath(`${basePath}.title`))} />
       </Field>
-      <label className="flex h-9 items-center gap-1.5 whitespace-nowrap text-sm text-foreground-muted">
+      <label className="flex h-9 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-md border border-border/80 bg-surface-hover/50 px-2.5 text-sm text-foreground-muted transition-colors hover:border-border-strong hover:text-foreground dark:bg-white/[0.03]">
         <input
           type="checkbox"
           {...register(fieldPath(`${basePath}.isDisplay`))}
-          className="accent-accent"
+          className="size-3.5 cursor-pointer accent-accent"
         />
         {t("Shared.show")}
       </label>
-      <label className="flex h-9 items-center gap-1.5 whitespace-nowrap text-sm text-foreground-muted">
+      <label className="flex h-9 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-md border border-border/80 bg-surface-hover/50 px-2.5 text-sm text-foreground-muted transition-colors hover:border-border-strong hover:text-foreground dark:bg-white/[0.03]">
         <input
           type="checkbox"
           {...register(fieldPath(`${basePath}.pageBreakBefore`))}
-          className="accent-accent"
+          className="size-3.5 cursor-pointer accent-accent"
         />
         {t("Shared.startOnNewPage")}
       </label>
@@ -54,7 +54,7 @@ export function SelfNameField() {
   const t = useTranslations("Editors");
 
   return (
-    <div className="max-w-1/2">
+    <div className="sm:max-w-1/2">
       <Field label={t("Publications.selfNameLabel")}>
         <Input
           placeholder={t("Publications.selfNamePlaceholder")}

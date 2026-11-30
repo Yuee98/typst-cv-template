@@ -3,15 +3,17 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f1f5f9;
+  color-scheme: light;
+  --bg: #f4f4f5;
+  --canvas: #ebebee;
   --surface: #ffffff;
-  --surface-hover: #f8fafc;
-  --surface-active: #f1f5f9;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --foreground: #0f172a;
-  --foreground-muted: #64748b;
-  --foreground-subtle: #94a3b8;
+  --surface-hover: #f4f4f5;
+  --surface-active: #e4e4e7;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --foreground: #09090b;
+  --foreground-muted: #52525b;
+  --foreground-subtle: #71717a;
   --accent: #18181b;
   --accent-hover: #27272a;
   --accent-foreground: #ffffff;
@@ -34,12 +36,14 @@
 }
 
 .dark {
+  color-scheme: dark;
   --bg: #09090b;
+  --canvas: rgba(0, 0, 0, 0.28);
   --surface: #18181b;
   --surface-hover: #27272a;
-  --surface-active: #2a2a2e;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
+  --surface-active: #2e2e33;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
   --foreground: #f4f4f5;
   --foreground-muted: #a1a1aa;
   --foreground-subtle: #71717a;
@@ -66,6 +70,7 @@
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-hover: var(--surface-hover);
   --color-surface-active: var(--surface-active);
@@ -97,32 +102,84 @@
   --font-mono: var(--font-geist-mono);
 }
 
-* {
-  box-sizing: border-box;
-}
+@layer base {
+  * {
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
 
-html,
-body {
-  height: 100%;
-  overflow: hidden;
-}
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
 
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--foreground);
+    font-family: var(--font-sans), "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
 }
 
 .glass-panel {
-  background-color: var(--surface);
+  background-color: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(12px) saturate(130%);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(9, 9, 11, 0.04), 0 8px 24px -16px rgba(9, 9, 11, 0.12);
 }
 
 .dark .glass-panel {
-  background-color: color-mix(in srgb, var(--surface) 35%, transparent);
+  background-color: color-mix(in srgb, var(--surface) 46%, transparent);
   backdrop-filter: blur(24px) saturate(150%);
   -webkit-backdrop-filter: blur(24px) saturate(150%);
   box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.1), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+}
+
+.preview-canvas {
+  background-color: var(--canvas);
+  background-image: radial-gradient(color-mix(in srgb, var(--foreground) 10%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.dark .preview-canvas {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+}
+
+.tabs-scroll-strip {
+  scrollbar-width: none;
+}
+
+.tabs-scroll-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.tabs-scroll-strip[data-fade-right="true"][data-fade-left="false"] {
+  -webkit-mask-image: linear-gradient(to right, black 0, black calc(100% - 2.25rem), transparent 100%);
+  mask-image: linear-gradient(to right, black 0, black calc(100% - 2.25rem), transparent 100%);
+}
+
+.tabs-scroll-strip[data-fade-left="true"][data-fade-right="false"] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, black 2.25rem, black 100%);
+  mask-image: linear-gradient(to right, transparent 0, black 2.25rem, black 100%);
+}
+
+.tabs-scroll-strip[data-fade-left="true"][data-fade-right="true"] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, black 2.25rem, black calc(100% - 2.25rem), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, black 2.25rem, black calc(100% - 2.25rem), transparent 100%);
+}
+
+.modal-overlay[data-state="open"] {
+  animation: surface-fade-in 150ms ease-out;
+}
+
+.modal-content[data-state="open"] {
+  animation: modal-pop-in 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dropdown-menu-content[data-state="open"] {
+  animation: menu-pop-in 130ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .typst-page-shell svg {
@@ -197,6 +254,8 @@ body:has(.cv-app-shell) {
 }
 
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .glass-panel,
+  .dark .glass-panel,
   .app-toolbar-surface,
   .dark .app-toolbar-surface {
     background: var(--surface);
@@ -482,6 +541,33 @@ body:has(.cv-app-shell) {
   stroke: currentColor;
 }
 
+@keyframes surface-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-pop-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes menu-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @keyframes accordion-down {
   from { height: 0; }
   to { height: var(--radix-accordion-content-height); }
@@ -517,7 +603,10 @@ body:has(.cv-app-shell) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .accordion-content {
+  .accordion-content,
+  .modal-overlay,
+  .modal-content,
+  .dropdown-menu-content {
     animation: none !important;
   }
 
@@ -586,6 +675,7 @@ body:has(.cv-app-shell) {
     margin: 0 !important;
     gap: 0 !important;
     background: white !important;
+    background-image: none !important;
     border: 0 !important;
     box-shadow: none !important;
   }

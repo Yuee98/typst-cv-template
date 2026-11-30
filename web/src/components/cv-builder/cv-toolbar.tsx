@@ -53,6 +53,7 @@ export function CvToolbar({
     const actions = header.querySelector<HTMLElement>(".toolbar-actions");
     if (!brand || !logo || !actions) return;
     let active = true;
+    let frameId: number | null = null;
     // Fit the actual translated content, independently of its current row.
     // No scroll listener or alternate toolbar instance is needed.
     const measure = () => {
@@ -65,22 +66,36 @@ export function CvToolbar({
       const gap = parseFloat(style.columnGap);
       const available = header.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       const wrapped = brandWidth + actions.scrollWidth + menuWidth + gap * (menuWidth > 0 ? 2 : 1) > available;
-      header.dataset.wrapped = String(wrapped);
+      const nextWrapped = String(wrapped);
+      if (header.dataset.wrapped !== nextWrapped) {
+        header.dataset.wrapped = nextWrapped;
+      }
       const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
       const offset = wrapped ? Math.max(0, header.offsetHeight - controls.offsetHeight - padding - 2) : 0;
-      header.style.setProperty("--toolbar-scroll-offset", `${offset}px`);
+      const nextOffset = `${offset}px`;
+      if (header.style.getPropertyValue("--toolbar-scroll-offset") !== nextOffset) {
+        header.style.setProperty("--toolbar-scroll-offset", nextOffset);
+      }
+    };
+    const scheduleMeasure = () => {
+      if (frameId !== null) return;
+      frameId = requestAnimationFrame(() => {
+        frameId = null;
+        measure();
+      });
     };
     measure();
-    const observer = new ResizeObserver(measure);
+    const observer = new ResizeObserver(scheduleMeasure);
     observer.observe(header);
     observer.observe(brand);
     observer.observe(actions);
-    void document.fonts.ready.then(measure);
-    document.fonts.addEventListener("loadingdone", measure);
+    void document.fonts.ready.then(scheduleMeasure);
+    document.fonts.addEventListener("loadingdone", scheduleMeasure);
     return () => {
       active = false;
+      if (frameId !== null) cancelAnimationFrame(frameId);
       observer.disconnect();
-      document.fonts.removeEventListener("loadingdone", measure);
+      document.fonts.removeEventListener("loadingdone", scheduleMeasure);
     };
   }, []);
   return (

@@ -176,7 +176,7 @@ function SortableListItem({
       ref={setActivatorNodeRef}
       type="button"
       className={cn(
-        "flex size-8 shrink-0 touch-none items-center justify-center rounded-md border border-transparent text-foreground-subtle transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md border border-transparent text-foreground-subtle transition-colors hover:bg-surface-hover hover:text-foreground active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         handleClassName,
       )}
       aria-label={handleLabel}
@@ -223,12 +223,16 @@ export function SortableAccordionList<T>({
   const [openValues, setOpenValues] = useState<string[]>([]);
   const [sorting, setSorting] = useState(false);
 
+  if (items.length === 0) {
+    return null;
+  }
+
   return (
     <SortableList
       items={items}
       getId={getId}
       onMove={onMove}
-      className={className}
+      className={cn("[&>:last-child]:border-b-0 [&>:last-child>.accordion-item]:border-b-0", className)}
       itemClassName={itemClassName}
       handleClassName={cn("-ml-2", handleClassName)}
       handleLabel={handleLabel}

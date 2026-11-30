@@ -60,7 +60,7 @@ export function ResponsiveLibrary({
           className={`${styles.drawer} library-drawer fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(22rem,calc(100vw-2rem))] flex-col border-r border-border bg-surface text-foreground outline-none print:hidden`}
         >
           <Title className="sr-only">{title}</Title>
-          <div className="min-h-0 flex-1 overflow-hidden p-3">{children(false)}</div>
+          <div className="min-h-0 flex-1 overflow-hidden">{children(false)}</div>
         </Content>
       </Portal>
     </Root>}

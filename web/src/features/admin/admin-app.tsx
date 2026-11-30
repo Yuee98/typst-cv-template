@@ -1,5 +1,6 @@
 "use client";
 
+import { Loader2, ShieldAlert } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getSupabaseBrowserClient, getSupabaseConfig } from "@/lib/supabase/client";
@@ -108,8 +109,8 @@ export default function AdminApp({
       setAuthBusy(false);
     }
   }
-  if (!client) return <AdminShell locale={locale} t={t}><p role="status" className="rounded-xl border border-border bg-surface p-6">{t.noConfiguration}</p></AdminShell>;
-  if (!actor.ready) return <AdminShell locale={locale} t={t}><p role="status">{l("Loading…", "正在加载…")}</p></AdminShell>;
+  if (!client) return <AdminShell locale={locale} t={t}><section className="mx-auto my-8 flex w-full max-w-lg flex-col items-center gap-3 rounded-2xl border border-border bg-surface px-6 py-10 text-center shadow-sm"><div className="flex size-11 items-center justify-center rounded-full border border-border bg-surface-hover text-foreground-muted"><ShieldAlert className="size-5" aria-hidden="true" /></div><p role="status" className="text-sm leading-6 text-foreground-muted">{t.noConfiguration}</p></section></AdminShell>;
+  if (!actor.ready) return <AdminShell locale={locale} t={t}><div className="mx-auto my-8 flex w-full max-w-lg items-center justify-center gap-2 rounded-2xl border border-border bg-surface px-6 py-10 text-sm text-foreground-muted shadow-sm"><Loader2 className="size-4 animate-spin" aria-hidden="true" /><p role="status">{l("Loading…", "正在加载…")}</p></div></AdminShell>;
   if (!session) return <AdminShell locale={locale} t={t}><AdminAuthPanel t={t} email={credentials.email} password={credentials.password} busy={busy} error={error} onEmailChange={email => setCredentials(current => ({
       ...current,
       email
@@ -151,7 +152,7 @@ export default function AdminApp({
         {section === "controls" ? <><AdminRuntimeControls client={client} actor={actor} context={context} locale={locale} enabled={ready} onCommitted={read.refreshAfterMutation} /></> : <>
           {section === "usage" && <div className="flex gap-2">{[["analytics", l("Statistics", "统计")], ["requests", l("Requests", "请求")]].map(([value, label]) => <Button key={value} variant={currentSelection.kind === value ? "default" : "secondary"} onClick={() => choose(value)}>{label}</Button>)}</div>}
           {section === "users" && <div className="flex flex-wrap gap-2">{[["accounts", l("Accounts", "账户")], ["members", l("Administrators", "管理员")], ["allowed_users", l("Allowed AI accounts", "AI 允许账户")]].map(([value, label]) => <Button key={value} variant={currentSelection.kind === value ? "default" : "secondary"} onClick={() => choose(value)}>{label}</Button>)}</div>}
-          {section === "audit" && <label className="block space-y-1 text-sm"><span>{l("Record type", "记录类型")}</span><select className="h-10 max-w-full rounded-md border border-border bg-surface px-3" value={currentSelection.kind} onChange={event => choose(event.target.value)}>{[["configurations", l("Configurations", "配置")], ["prices", l("Prices", "价格")], ["rules", l("Time rules", "时间规则")], ["rule_members", l("Rule options", "规则选项")], ["runtime_control", l("Runtime controls", "运行控制")], ["allowed_users", l("Allowed accounts", "允许账户")], ["documents", l("Legal documents", "法律文档")], ["acceptances", l("Acceptance records", "同意记录")], ["members", l("Administrators", "管理员")]].map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>}
+          {section === "audit" && <label className="block space-y-1.5 text-sm"><span className="block text-xs font-medium text-foreground-muted">{l("Record type", "记录类型")}</span><select className="h-9 max-w-full cursor-pointer rounded-md border border-border bg-surface px-3 text-sm text-foreground shadow-2xs outline-none transition-colors hover:border-border-strong focus:border-border-strong focus:ring-2 focus:ring-ring/25 dark:border-white/[0.1]" value={currentSelection.kind} onChange={event => choose(event.target.value)}>{[["configurations", l("Configurations", "配置")], ["prices", l("Prices", "价格")], ["rules", l("Time rules", "时间规则")], ["rule_members", l("Rule options", "规则选项")], ["runtime_control", l("Runtime controls", "运行控制")], ["allowed_users", l("Allowed accounts", "允许账户")], ["documents", l("Legal documents", "法律文档")], ["acceptances", l("Acceptance records", "同意记录")], ["members", l("Administrators", "管理员")]].map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>}
           {section === "usage" && currentSelection.kind === "analytics" ? <UsageStatistics key={`${owner}:${context.database_instance_id}`} data={data as {
             global_quota: AdminRecord[];
             configurations: AdminRecord[];

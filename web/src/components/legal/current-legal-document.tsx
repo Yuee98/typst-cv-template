@@ -1,7 +1,9 @@
 "use client";
 
+import { AlertCircle, ArrowLeft, FileText, Loader2 } from "lucide-react";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { aiDisclosureHref, parseLegalReadTarget } from "@/lib/legal/document-links";
@@ -22,7 +24,23 @@ function LegalStatus({
 }) {
   const zh = locale === "zh";
   const text = status === "loading" ? zh ? "正在加载条款…" : "Loading terms…" : status === "changed" ? zh ? "此条款链接无法核实，请返回编辑器重新打开条款链接。" : "This terms link cannot be verified. Return to the editor and open the terms link again." : zh ? "当前条款暂不可用，请稍后刷新。" : "Current terms are unavailable. Please refresh later.";
-  return <main className="h-dvh overflow-y-auto bg-bg p-8 text-foreground"><Link href="/" className="underline">{zh ? "返回编辑器" : "Back to editor"}</Link><p role={status === "changed" ? "alert" : "status"} className="mt-4">{text}</p></main>;
+  const Icon = status === "loading" ? Loader2 : status === "changed" ? AlertCircle : FileText;
+  return <main className="flex h-dvh items-start justify-center overflow-y-auto bg-bg px-4 py-12 text-foreground sm:px-6 lg:px-8">
+    <section className="w-full max-w-lg rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
+      <div className="flex flex-col items-center gap-4 text-center">
+        <div className="flex size-11 items-center justify-center rounded-full border border-border bg-surface-hover text-foreground-muted">
+          <Icon className={status === "loading" ? "size-5 animate-spin" : "size-5"} aria-hidden="true" />
+        </div>
+        <p role={status === "changed" ? "alert" : "status"} className="text-sm leading-6 text-foreground-muted">{text}</p>
+        <Button asChild variant="secondary" size="sm">
+          <Link href="/">
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            {zh ? "返回编辑器" : "Back to editor"}
+          </Link>
+        </Button>
+      </div>
+    </section>
+  </main>;
 }
 export function CurrentLegalDocument(props: Props) {
   return <Suspense fallback={<LegalStatus locale={props.locale} status="loading" />}><LegalReader {...props} /></Suspense>;
@@ -80,7 +98,7 @@ function LegalReader({
       <p className="text-sm text-foreground-muted">{locale === "zh" ? "实际数据接收方：" : "Data recipient: "}{providers[0].recipient_name}</p>
       <p className="text-sm text-foreground-muted">{providers[0].effective_date}</p>
       <RestrictedLegalMarkdown body={locale === "zh" ? providers[0].zh_body : providers[0].en_body} />
-    </section> : <section className="space-y-3"><h2 className="text-lg font-semibold">{locale === "zh" ? "各服务的数据处理说明" : "Service data-processing disclosures"}</h2><ul className="space-y-3">{providers.map(provider => <li key={provider.external_id}><Link className="font-medium text-accent-soft-foreground underline" href={aiDisclosureHref({
+    </section> : <section className="space-y-3"><h2 className="text-lg font-semibold">{locale === "zh" ? "各服务的数据处理说明" : "Service data-processing disclosures"}</h2><ul className="space-y-3">{providers.map(provider => <li key={provider.external_id}><Link className="font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground hover:opacity-80" href={aiDisclosureHref({
             common: primary,
             provider
           })}>{locale === "zh" ? provider.zh_title : provider.en_title}</Link></li>)}</ul></section>)}

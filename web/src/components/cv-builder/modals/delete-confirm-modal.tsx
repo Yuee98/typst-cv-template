@@ -62,8 +62,6 @@ export function DeleteConfirmModal({
           </Button>
         </>
       }
-    >
-      <div />
-    </ModalDialog>
+    />
   );
 }

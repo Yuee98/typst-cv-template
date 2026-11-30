@@ -23,7 +23,9 @@ import {
   ChevronRight,
   FileJson,
   FilePlus2,
+  FileText,
   Plus,
+  X,
 } from "lucide-react";
 import { type ChangeEvent, type ReactNode, useRef } from "react";
 import { useTranslations } from "next-intl";
@@ -93,6 +95,7 @@ export function CvLibrarySidebar({
   documents,
   activeDocumentId,
   collapsed,
+  inDrawer = false,
   cloudActionsEnabled,
   error,
   onToggleCollapsed,
@@ -112,6 +115,7 @@ export function CvLibrarySidebar({
   documents: CvDocumentSummary[];
   activeDocumentId: string | null;
   collapsed: boolean;
+  inDrawer?: boolean;
   cloudActionsEnabled: boolean;
   error: string | null;
   onToggleCollapsed: () => void;
@@ -177,15 +181,18 @@ export function CvLibrarySidebar({
   return (
     <aside
       className={cn(
-        "library-sidebar relative flex h-full flex-col overflow-hidden rounded-xl border border-border glass-panel shadow-sm transition-[width] print:hidden",
-        collapsed ? "w-14" : "w-full lg:w-72",
+        "library-sidebar relative flex h-full flex-col overflow-hidden transition-[width] print:hidden",
+        inDrawer
+          ? "w-full bg-transparent"
+          : "rounded-xl border border-border glass-panel shadow-sm",
+        !inDrawer && (collapsed ? "w-14" : "w-full lg:w-72"),
       )}
     >
       <>
         <div
           className={cn(
-            "flex min-h-12 items-center border-b border-border px-2",
-            collapsed ? "justify-center" : "justify-between gap-2",
+            "flex min-h-12 items-center border-b border-border",
+            collapsed ? "justify-center px-2" : "justify-between gap-2 px-4",
           )}
         >
           {collapsed ? (
@@ -197,7 +204,7 @@ export function CvLibrarySidebar({
               <div className="min-w-0">
                 <h2 className="truncate text-sm font-semibold text-foreground">{t("title")}</h2>
               </div>
-              <div className="relative flex items-center gap-1">
+              <div className="relative -mr-1.5 flex items-center gap-1">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
@@ -214,7 +221,7 @@ export function CvLibrarySidebar({
                     <DropdownMenuItem icon={<FilePlus2 className="size-4" />} onSelect={onCreateEmpty}>
                       {t("emptyCv")}
                     </DropdownMenuItem>
-                    <DropdownMenuItem icon={<FilePlus2 className="size-4" />} onSelect={onCreateSample}>
+                    <DropdownMenuItem icon={<FileText className="size-4" />} onSelect={onCreateSample}>
                       {t("sampleCv")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
@@ -231,8 +238,9 @@ export function CvLibrarySidebar({
                   size="icon"
                   onClick={onToggleCollapsed}
                   title={t("collapse")}
+                  aria-label={t("collapse")}
                 >
-                  <ChevronLeft />
+                  {inDrawer ? <X /> : <ChevronLeft />}
                 </Button>
               </div>
             </>
@@ -240,7 +248,7 @@ export function CvLibrarySidebar({
         </div>
 
         {collapsed && (
-          <div className="border-b border-border p-2">
+          <div className="flex justify-center border-b border-border p-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -257,7 +265,7 @@ export function CvLibrarySidebar({
                 <DropdownMenuItem icon={<FilePlus2 className="size-4" />} onSelect={onCreateEmpty}>
                   {t("emptyCv")}
                 </DropdownMenuItem>
-                <DropdownMenuItem icon={<FilePlus2 className="size-4" />} onSelect={onCreateSample}>
+                <DropdownMenuItem icon={<FileText className="size-4" />} onSelect={onCreateSample}>
                   {t("sampleCv")}
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -296,7 +304,7 @@ export function CvLibrarySidebar({
         onChange={handleImportFileChange}
       />
 
-      <div className={cn("min-h-0 flex-1 overflow-y-auto", collapsed ? "p-2" : "p-2")}>
+      <div className={cn("min-h-0 flex-1 overflow-y-auto", collapsed ? "p-2" : "p-3")}>
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -308,7 +316,7 @@ export function CvLibrarySidebar({
             strategy={verticalListSortingStrategy}
             disabled={collapsed}
           >
-            <div ref={cardListRef} className="flex flex-col gap-2">
+            <div ref={cardListRef} className={cn("flex flex-col gap-2", collapsed && "items-center")}>
               {documents.map((document) => (
                 <SortableCard
                   key={document.id}

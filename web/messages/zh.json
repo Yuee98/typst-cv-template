@@ -66,6 +66,7 @@
     "dismiss": "关闭"
   },
   "CvDocumentCard": {
+    "moreActions": "更多操作",
     "rename": "重命名",
     "duplicate": "复制",
     "moveToCloud": "移到云端",

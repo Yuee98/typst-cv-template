@@ -5,18 +5,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-md border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[focus-visible-suppressed]:focus-visible:ring-0 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4",
+  "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-md border px-3 text-sm font-medium transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[focus-visible-suppressed]:focus-visible:ring-0 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4",
   {
     variants: {
       variant: {
         default:
-          "border-accent bg-accent text-accent-foreground hover:border-accent-hover hover:bg-accent-hover",
+          "border-accent bg-accent text-accent-foreground shadow-xs hover:border-accent-hover hover:bg-accent-hover",
         secondary:
-          "border-border bg-surface text-foreground hover:bg-surface-hover",
+          "border-border bg-surface text-foreground shadow-2xs hover:border-border-strong hover:bg-surface-hover",
         ghost:
           "border-transparent bg-transparent text-foreground-muted hover:bg-surface-hover hover:text-foreground",
         destructive:
-          "border-danger-border bg-danger-soft text-danger-foreground hover:bg-danger/10",
+          "border-danger-border bg-danger-soft text-danger-foreground hover:bg-danger/15",
       },
       size: {
         default: "h-9 px-3",

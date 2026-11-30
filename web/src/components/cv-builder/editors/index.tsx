@@ -106,6 +106,7 @@ export function CvEditor({ actions }: { actions?: ReactNode }) {
       >
         <TabsList>
           <TabsTrigger value="header">{t("tabs.header")}</TabsTrigger>
+          <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-border" />
           <DndContext
             sensors={sensors}
             collisionDetection={closestCenter}
@@ -124,6 +125,7 @@ export function CvEditor({ actions }: { actions?: ReactNode }) {
               ))}
             </SortableContext>
           </DndContext>
+          <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-border" />
           <TabsTrigger value="settings">{t("tabs.settings")}</TabsTrigger>
         </TabsList>
         <div className="editor-scroll min-h-0 flex-1 overflow-auto">

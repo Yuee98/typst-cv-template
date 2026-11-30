@@ -8,7 +8,7 @@ function inline(text: string): ReactNode[] {
     const index = match.index!;
     nodes.push(text.slice(position, index));
     if (!isLegalHref(match[2])) throw new Error("Unsafe legal link");
-    nodes.push(<a key={index} href={match[2]} className="font-medium text-accent-soft-foreground underline underline-offset-2" {...match[2].startsWith("https:") ? {
+    nodes.push(<a key={index} href={match[2]} className="font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground hover:opacity-80" {...match[2].startsWith("https:") ? {
       target: "_blank",
       rel: "noopener noreferrer"
     } : {}}>{match[1]}</a>);

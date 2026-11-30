@@ -40,15 +40,15 @@ export function TermsAcceptanceModal({
         {error && <div className="rounded-md border border-danger-border bg-danger-soft px-3 py-2 text-sm text-danger-foreground">
             {error}
           </div>}
-        <label className="flex items-start gap-2 text-sm leading-5 text-foreground-muted">
-          <input type="checkbox" className="mt-1 size-4 rounded border-border-strong" checked={checked} disabled={!terms || accepting} onChange={event => onCheckedChange(event.target.checked)} />
+        <label className="flex cursor-pointer items-start gap-2 text-sm leading-5 text-foreground-muted">
+          <input type="checkbox" className="mt-1 size-4 cursor-pointer rounded border-border-strong accent-accent" checked={checked} disabled={!terms || accepting} onChange={event => onCheckedChange(event.target.checked)} />
           <span>
             {t("terms.agreeTo")}{" "}
-            {terms ? <Link className="font-medium text-accent-soft-foreground hover:text-accent" href={termsDocumentHref(terms)} target="_blank" rel="noopener noreferrer">
+            {terms ? <Link className="font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground hover:opacity-80" href={termsDocumentHref(terms)} target="_blank" rel="noopener noreferrer">
               {t("terms.termsOfUse")}
             </Link> : t("terms.termsOfUse")}{" "}
             {t("terms.andAcknowledge")}{" "}
-            <Link className="font-medium text-accent-soft-foreground hover:text-accent" href="/privacy" target="_blank" rel="noopener noreferrer">
+            <Link className="font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground hover:opacity-80" href="/privacy" target="_blank" rel="noopener noreferrer">
               {t("terms.privacyPolicy")}
             </Link>
             .

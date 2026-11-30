@@ -66,6 +66,7 @@
     "dismiss": "Dismiss"
   },
   "CvDocumentCard": {
+    "moreActions": "More actions",
     "rename": "Rename",
     "duplicate": "Duplicate",
     "moveToCloud": "Move to cloud",

@@ -50,13 +50,13 @@ export function AccordionTrigger({
       <AccordionPrimitive.Trigger
         ref={ref}
         className={cn(
-          "accordion-trigger flex min-h-11 w-full flex-1 items-center justify-between gap-3 py-2 text-left text-sm font-semibold text-foreground outline-none transition-colors hover:text-foreground-muted [&[data-state=open]>svg]:rotate-180",
+          "accordion-trigger group flex min-h-11 w-full flex-1 cursor-pointer items-center justify-between gap-3 rounded-md py-2 text-left text-sm font-semibold text-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&[data-state=open]>svg]:rotate-180",
           className,
         )}
         {...props}
       >
         <span className="min-w-0 flex-1 truncate">{children}</span>
-        <ChevronDown className="size-4 shrink-0 transition-transform" />
+        <ChevronDown className="size-4 shrink-0 text-foreground-subtle transition-all group-hover:text-foreground" />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   );

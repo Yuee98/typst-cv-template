@@ -48,7 +48,7 @@ export function ExportMenu({
       <DropdownMenuTrigger asChild>
         <Button
           type="button"
-          variant="secondary"
+          variant="default"
           size="sm"
           disabled={disabled || busy}
           title={busy ? t("exporting") : t("export")}

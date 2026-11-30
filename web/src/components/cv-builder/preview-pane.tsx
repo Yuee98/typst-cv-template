@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useMemo } from "react";
-import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Panel } from "@/components/ui/panel";
@@ -14,7 +14,13 @@ export type PreviewStatus = LoadStage;
 
 function StatusBadge({ status, label, percent }: { status: PreviewStatus; label: string; percent: number | null }) {
   const isActive = status === "loading-assets" || status === "compiling";
-  const Icon = isActive ? Loader2 : status === "error" ? AlertTriangle : CheckCircle2;
+  const Icon = isActive
+    ? Loader2
+    : status === "error"
+      ? AlertTriangle
+      : status === "ready"
+        ? CheckCircle2
+        : Clock;
   const accessibleLabel = percent == null ? label : `${label} (${percent}%)`;
 
   return (
@@ -23,19 +29,20 @@ function StatusBadge({ status, label, percent }: { status: PreviewStatus; label:
       aria-label={accessibleLabel}
       title={accessibleLabel}
       className={cn(
-        "preview-status inline-flex h-8 min-w-0 max-w-full shrink-0 items-center gap-2 rounded-md border px-2.5 text-xs font-medium",
-        status === "error"
-          ? "border-danger-border bg-danger-soft text-danger-foreground"
-          : "border-success-border bg-success-soft text-success-foreground",
+        "preview-status inline-flex h-6 min-w-0 max-w-full shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium",
+        status === "error" && "border-danger-border bg-danger-soft text-danger-foreground",
+        status === "ready" && "border-success-border/80 bg-success-soft/80 text-success-foreground",
+        isActive && "border-border-strong bg-surface-hover text-foreground",
+        status === "idle" && "border-border bg-surface-hover text-foreground-muted",
       )}
     >
-      <Icon aria-hidden className={cn("size-4 shrink-0", isActive && "animate-spin")} />
+      <Icon aria-hidden className={cn("size-3.5 shrink-0", isActive && "animate-spin")} />
       <span aria-hidden className="min-w-0 truncate">{label}</span>
       {percent != null && (
         <>
-          <span aria-hidden className="h-1.5 w-12 overflow-hidden rounded-full bg-success/30">
+          <span aria-hidden className="h-1.5 w-11 overflow-hidden rounded-full bg-border-strong/60">
             <span
-              className="block h-full rounded-full bg-success transition-[width] duration-300"
+              className="block h-full rounded-full bg-accent transition-[width] duration-300"
               style={{ width: `${percent}%` }}
             />
           </span>
@@ -47,7 +54,7 @@ function StatusBadge({ status, label, percent }: { status: PreviewStatus; label:
 }
 
 const PAGE_CLASS =
-  "typst-page-shell bg-white shadow-xl ring-1 ring-black/5 dark:brightness-[0.8] dark:shadow-2xl dark:shadow-black/60 dark:ring-white/10";
+  "typst-page-shell bg-white shadow-[0_2px_8px_rgba(9,9,11,0.06),0_12px_32px_-8px_rgba(9,9,11,0.12)] ring-1 ring-black/[0.06] dark:brightness-[0.84] dark:shadow-2xl dark:shadow-black/60 dark:ring-white/10";
 
 export function PreviewPane({
   svg,
@@ -88,7 +95,7 @@ export function PreviewPane({
           {error}
         </div>
       )}
-      <div className="preview-scroll min-h-0 flex-1 overflow-auto p-5">
+      <div className="preview-scroll preview-canvas min-h-0 flex-1 overflow-auto p-5 sm:p-6">
         <div className="mx-auto flex w-full max-w-[210mm] flex-col gap-5">
           {pages.length > 0 ? (
             pages.map((page, index) => (
@@ -101,7 +108,7 @@ export function PreviewPane({
               />
             ))
           ) : (
-            <div className={cn(PAGE_CLASS, "flex aspect-[210/297] w-full items-center justify-center text-sm text-foreground-muted")}>
+            <div className={cn(PAGE_CLASS, "flex aspect-[210/297] w-full items-center justify-center text-sm text-zinc-500")}>
               {t("emptyHint")}
             </div>
           )}

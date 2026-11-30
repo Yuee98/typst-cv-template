@@ -58,7 +58,7 @@ export function PolishDialog({
       onClose={flow.close}
       closeDisabled={accepting}
       className={cn(
-        "transition-all duration-200",
+        "transition-[max-width] duration-200",
         phase === "preview" && "max-h-[80dvh] sm:max-w-3xl",
       )}
       footer={<PhaseFooter flow={flow} />}

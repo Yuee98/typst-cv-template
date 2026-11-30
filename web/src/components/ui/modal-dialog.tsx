@@ -38,7 +38,7 @@ export function ModalDialog({
   open: boolean;
   title: string;
   description?: string;
-  children: ReactNode;
+  children?: ReactNode;
   footer?: ReactNode;
   onClose: () => void;
   className?: string;
@@ -58,11 +58,12 @@ export function ModalDialog({
   const triggerRef = useRef<HTMLElement | null>(null);
 
   const descriptionAriaProps = description ? {} : { "aria-describedby": undefined };
+  const hasBody = children !== undefined && children !== null && children !== false;
 
   return (
     <Root open={open} onOpenChange={(nextOpen) => { if (!nextOpen && !closeDisabled) onClose(); }}>
       <Portal>
-        <Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm print:hidden" />
+        <Overlay className="modal-overlay fixed inset-0 z-50 bg-black/50 backdrop-blur-sm print:hidden" />
         <Content
           aria-modal="true"
           onOpenAutoFocus={(event) => {
@@ -83,30 +84,32 @@ export function ModalDialog({
           onPointerDownOutside={onPointerDownOutside}
           {...descriptionAriaProps}
           className={cn(
-            "fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col rounded-xl border border-border bg-surface shadow-xl outline-none",
+            "modal-content fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xl outline-none dark:border-border-strong dark:shadow-2xl dark:shadow-black/60",
             className,
           )}
         >
-          <div className="flex shrink-0 items-start justify-between gap-4 px-4 py-3">
+          <div className="flex shrink-0 items-start justify-between gap-4 px-5 pt-5 pb-2">
             <div className="min-w-0">
-              <Title className="text-sm font-semibold text-foreground">
+              <Title className="text-base font-semibold leading-6 text-foreground">
                 {title}
               </Title>
               {description && (
-                <Description className="mt-1 text-sm leading-5 text-foreground-muted">
+                <Description className="mt-1.5 text-sm leading-5 text-foreground-muted">
                   {description}
                 </Description>
               )}
             </div>
             <Close asChild>
-              <Button type="button" variant="ghost" size="icon" aria-label={closeLabel} disabled={closeDisabled}>
+              <Button type="button" variant="ghost" size="icon" className="-mr-1.5 -mt-1" aria-label={closeLabel} disabled={closeDisabled}>
                 <X />
               </Button>
             </Close>
           </div>
-          <div className={cn("min-h-0 space-y-4 overflow-y-auto px-4 py-4", bodyClassName)}>{children}</div>
+          {hasBody && (
+            <div className={cn("min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-3", bodyClassName)}>{children}</div>
+          )}
           {footer && (
-            <div className={cn("flex shrink-0 items-center justify-end gap-2 px-4 py-3", footerClassName)}>
+            <div className={cn("flex shrink-0 items-center justify-end gap-2 px-5 pt-3 pb-5", footerClassName)}>
               {footer}
             </div>
           )}

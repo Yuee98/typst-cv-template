@@ -24,14 +24,14 @@ export function WordDiffTokens({
           return side === "original" ? (
             // Semantic <del> for the a11y tree; no-underline suppresses the
             // UA strikethrough so the original stays readable.
-            <del key={index} className="rounded-sm bg-danger-soft/80 no-underline">
+            <del key={index} className="rounded-sm bg-danger/15 px-0.5 text-danger-foreground no-underline">
               {token.text}
             </del>
           ) : null;
         }
         if (token.type === "added") {
           return side === "polished" ? (
-            <ins key={index} className="rounded-sm bg-success-soft/80">
+            <ins key={index} className="rounded-sm bg-success/15 px-0.5 text-success-foreground no-underline">
               {token.text}
             </ins>
           ) : null;

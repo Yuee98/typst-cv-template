@@ -49,26 +49,26 @@ export function FontSettingsEditor() {
   return (
     <div className="space-y-6">
       <div className="space-y-3">
-        <div className="text-xs font-medium uppercase tracking-wide text-foreground-muted">{t("font")}</div>
+        <div className="text-xs font-medium text-foreground-muted">{t("font")}</div>
         <div className="space-y-2">
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-surface px-3 py-2.5 text-sm transition-colors hover:border-border-strong dark:bg-white/[0.02]">
             <input
               type="radio"
               name="bodyFontMode"
               checked={!isCustom}
               onChange={() => handleModeChange(false)}
-              className="accent-accent"
+              className="cursor-pointer accent-accent"
             />
             Liberation Serif + Noto Serif CJK SC
           </label>
           {fontApiSupported && (
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-surface px-3 py-2.5 text-sm transition-colors hover:border-border-strong dark:bg-white/[0.02]">
               <input
                 type="radio"
                 name="bodyFontMode"
                 checked={isCustom}
                 onChange={() => handleModeChange(true)}
-                className="accent-accent"
+                className="cursor-pointer accent-accent"
               />
               {t("customFont")}
             </label>

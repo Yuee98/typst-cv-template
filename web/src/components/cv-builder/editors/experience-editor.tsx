@@ -31,7 +31,7 @@ function ProjectEditor({
   const base = `experience.${companyIndex}.projects.${projectIndex}`;
 
   return (
-    <div className="grid gap-3 rounded-md border border-border p-3">
+    <div className="grid gap-3 pt-1">
       <FieldGrid>
         <Field label={t("projectTitle")}>
           <Input {...register(fieldPath(`${base}.title`))} />
@@ -68,12 +68,12 @@ function CompanyEditor({ companyIndex }: { companyIndex: number }) {
         </Field>
       </FieldGrid>
       <div className="space-y-3">
-        <div className="text-xs font-medium uppercase tracking-wide text-foreground-muted">{t("projects")}</div>
+        <div className="text-xs font-medium text-foreground-muted">{t("projects")}</div>
         <SortableAccordionList
           items={fields}
           getId={(field) => field.id}
           onMove={move}
-          className="rounded-md border border-border px-3"
+          className="rounded-lg border border-border/80 bg-surface-hover/55 px-3 dark:bg-white/[0.025]"
           handleLabel={t("reorderProject")}
           renderItem={({ item: field, index: projectIndex, dragHandle }) => (
             <AccordionItem value={field.id}>
@@ -99,21 +99,30 @@ function CompanyEditor({ companyIndex }: { companyIndex: number }) {
                     companyIndex={companyIndex}
                     projectIndex={projectIndex}
                   />
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => remove(projectIndex)}
-                  >
-                    <Trash2 />
-                    {t("removeProject")}
-                  </Button>
+                  <div className="flex justify-end border-t border-border/60 pt-2.5">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="text-foreground-muted hover:border-danger-border hover:bg-danger-soft hover:text-danger-foreground"
+                      onClick={() => remove(projectIndex)}
+                    >
+                      <Trash2 />
+                      {t("removeProject")}
+                    </Button>
+                  </div>
                 </div>
               </AccordionContent>
             </AccordionItem>
           )}
         />
-        <Button type="button" variant="secondary" onClick={() => append(projectItem() as never)}>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          className="border-dashed border-border-strong/80 bg-transparent text-foreground-muted shadow-none hover:bg-surface-hover hover:text-foreground"
+          onClick={() => append(projectItem() as never)}
+        >
           <Plus />
           {t("addProject")}
         </Button>
@@ -133,7 +142,7 @@ export function ExperienceEditor() {
         items={fields}
         getId={(field) => field.id}
         onMove={move}
-        className="rounded-md border border-border px-3"
+        className="rounded-lg border border-border bg-surface px-3.5 dark:bg-white/[0.02]"
         handleLabel={t("reorderCompany")}
         renderItem={({ item: field, index, dragHandle }) => (
           <AccordionItem value={field.id}>
@@ -153,21 +162,29 @@ export function ExperienceEditor() {
             <AccordionContent>
               <div className="space-y-3">
                 <CompanyEditor companyIndex={index} />
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => remove(index)}
-                >
-                  <Trash2 />
-                  {t("removeCompany")}
-                </Button>
+                <div className="flex justify-end border-t border-border/60 pt-2.5">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="text-foreground-muted hover:border-danger-border hover:bg-danger-soft hover:text-danger-foreground"
+                    onClick={() => remove(index)}
+                  >
+                    <Trash2 />
+                    {t("removeCompany")}
+                  </Button>
+                </div>
               </div>
             </AccordionContent>
           </AccordionItem>
         )}
       />
-      <Button type="button" variant="secondary" onClick={() => append(companyItem() as never)}>
+      <Button
+        type="button"
+        variant="secondary"
+        className="border-dashed border-border-strong/80 bg-transparent text-foreground-muted shadow-none hover:bg-surface-hover hover:text-foreground"
+        onClick={() => append(companyItem() as never)}
+      >
         <Plus />
         {t("addCompany")}
       </Button>

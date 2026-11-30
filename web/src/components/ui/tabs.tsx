@@ -10,7 +10,7 @@ export const Tabs = TabsPrimitive.Root;
 // Route links and in-page tabs share their appearance while retaining their
 // own navigation semantics. Active route links also set data-state="active".
 export const tabTriggerClassName =
-  "inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-md px-3 text-sm font-medium text-foreground-muted outline-none transition-colors hover:text-foreground hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-surface-active data-[state=active]:text-foreground data-[state=active]:shadow-sm dark:hover:bg-white/[0.04] dark:data-[state=active]:bg-white/[0.14] dark:data-[state=active]:shadow-md dark:data-[state=active]:shadow-black/40 dark:data-[state=active]:ring-1 dark:data-[state=active]:ring-white/[0.1]";
+  "inline-flex h-8 shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap rounded-md px-2 text-sm font-medium text-foreground-muted outline-none transition-all duration-150 hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-surface data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-border dark:hover:bg-white/[0.06] dark:data-[state=active]:bg-white/[0.14] dark:data-[state=active]:shadow-md dark:data-[state=active]:shadow-black/40 dark:data-[state=active]:ring-white/[0.12]";
 
 export function TabsList({
   className,
@@ -19,11 +19,55 @@ export function TabsList({
 }: React.ComponentPropsWithoutRef<typeof TabsPrimitive.List> & {
   ref?: React.Ref<React.ComponentRef<typeof TabsPrimitive.List>>;
 }) {
+  const localRef = React.useRef<HTMLDivElement | null>(null);
+  const [fade, setFade] = React.useState({ left: false, right: false });
+
+  const setRefs = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      localRef.current = node;
+      if (typeof ref === "function") {
+        ref(node);
+      } else if (ref) {
+        (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
+      }
+    },
+    [ref],
+  );
+
+  React.useEffect(() => {
+    const node = localRef.current;
+    if (!node) return;
+
+    const updateFade = () => {
+      const maxScroll = node.scrollWidth - node.clientWidth;
+      const nextLeft = maxScroll > 2 && node.scrollLeft > 2;
+      const nextRight = maxScroll > 2 && node.scrollLeft < maxScroll - 2;
+      setFade((prev) =>
+        prev.left === nextLeft && prev.right === nextRight
+          ? prev
+          : { left: nextLeft, right: nextRight },
+      );
+    };
+
+    updateFade();
+    node.addEventListener("scroll", updateFade, { passive: true });
+    const observer =
+      typeof ResizeObserver === "function" ? new ResizeObserver(updateFade) : null;
+    observer?.observe(node);
+
+    return () => {
+      node.removeEventListener("scroll", updateFade);
+      observer?.disconnect();
+    };
+  }, []);
+
   return (
     <TabsPrimitive.List
-      ref={ref}
+      ref={setRefs}
+      data-fade-left={String(fade.left)}
+      data-fade-right={String(fade.right)}
       className={cn(
-        "flex w-full gap-1 overflow-x-auto px-3 py-2",
+        "tabs-scroll-strip flex w-full items-center gap-0.5 overflow-x-auto border-b border-border bg-surface-hover/60 px-2.5 py-2 dark:bg-white/[0.02]",
         className,
       )}
       {...props}

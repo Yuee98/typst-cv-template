@@ -4,6 +4,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
+import { GripVertical } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSortable } from "@dnd-kit/sortable";
 
@@ -102,7 +103,7 @@ export function SortableSectionTab({
       value={id}
       style={style}
       className={cn(
-        "touch-auto cursor-grab active:cursor-grabbing",
+        "group relative touch-auto cursor-grab active:cursor-grabbing sm:pl-3.5 sm:pr-2.5",
         isDragging && "opacity-70",
       )}
       title={t("dragTitle")}
@@ -112,6 +113,10 @@ export function SortableSectionTab({
       onPointerDown={handlePointerDown}
       onKeyDown={handleKeyDown}
     >
+      <GripVertical
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0.5 hidden size-3 text-foreground-subtle opacity-0 transition-opacity group-hover:opacity-80 group-data-[state=active]:opacity-50 sm:inline-block"
+      />
       {label}
     </TabsTrigger>
   );

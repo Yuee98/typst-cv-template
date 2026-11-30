@@ -3,6 +3,7 @@
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@/i18n/navigation";
 import { aiDisclosureHref } from "@/lib/legal/document-links";
 import { MAX_STYLE_INSTRUCTION_CHARS, POLISH_CONTEXT_LEVELS, POLISH_STYLE_PRESETS, type PolishContextLevel } from "@/lib/polish/contract";
@@ -83,15 +84,15 @@ function AvailabilityDisclosure({
       </div>;
   }
   const candidate = flow.availabilityCandidate;
-  if (status === "error" || !candidate) return <div role="status"><span>{t("availability.error")}</span><Button type="button" variant="ghost" size="sm" onClick={flow.availabilityRetry}>{t("availability.retry")}</Button></div>;
+  if (status === "error" || !candidate) return <div role="status" className="flex items-center justify-between gap-2 rounded-md border border-danger-border bg-danger-soft px-3 py-2 text-sm text-danger-foreground"><span>{t("availability.error")}</span><Button type="button" variant="ghost" size="sm" onClick={flow.availabilityRetry}>{t("availability.retry")}</Button></div>;
   const selected = candidate.configurations.find(option => option.configId === candidate.selectedConfigId);
-  return <div className="space-y-3 rounded-md border border-accent-border bg-accent-soft px-3 py-2 text-sm">
-    <label className="block font-medium" htmlFor="polish-provider-choice">{zh ? "选择 AI 服务" : "Choose AI service"}</label>
-    <select id="polish-provider-choice" className="w-full rounded border border-border bg-surface px-2 py-2" value={candidate.selectedConfigId ?? ""} onChange={event => flow.selectConfiguration(event.target.value)}>
+  return <div className="space-y-2 rounded-lg border border-accent-border bg-accent-soft px-3 py-2.5 text-sm">
+    <label className="block text-xs font-medium text-foreground-muted" htmlFor="polish-provider-choice">{zh ? "选择 AI 服务" : "Choose AI service"}</label>
+    <select id="polish-provider-choice" className="h-9 w-full cursor-pointer rounded-md border border-border bg-surface px-3 text-sm text-foreground shadow-2xs outline-none transition-colors hover:border-border-strong focus:border-border-strong focus:ring-2 focus:ring-ring/25 dark:border-white/[0.1] dark:bg-surface" value={candidate.selectedConfigId ?? ""} onChange={event => flow.selectConfiguration(event.target.value)}>
       <option value="" disabled>{zh ? "请选择一个可用选项" : "Select an available option"}</option>
       {candidate.configurations.map(option => <option key={option.configId} value={option.configId} disabled={option.status === "UNAVAILABLE"}>{option.displayName}{option.status === "UNAVAILABLE" ? zh ? "（暂不可用）" : " (unavailable)" : ""}</option>)}
     </select>
-    {!selected && <p role="status">{zh ? "原选项已失效，请重新选择并确认。" : "Your previous option is unavailable. Select an option and confirm again."}</p>}
+    {!selected && <p role="status" className="text-xs text-warning-foreground">{zh ? "原选项已失效，请重新选择并确认。" : "Your previous option is unavailable. Select an option and confirm again."}</p>}
   </div>;
 }
 function DisclosureSummary({
@@ -100,21 +101,23 @@ function DisclosureSummary({
   disclosure: PolishDisclosure;
 }) {
   const t = useTranslations("PolishDialog");
-  return <details className="group rounded-md border border-border">
-      <summary className="cursor-pointer list-none px-3 py-2 text-sm text-foreground">
-        <span className="font-medium">{t("disclosure.heading")}</span>{" "}
-        <span className="text-foreground-muted">
-          {t("disclosure.summary", {
-          targetCount: disclosure.targets.length,
-          targetChars: disclosure.totalTargetChars,
-          referenceCount: disclosure.references.length,
-          referenceChars: disclosure.totalReferenceChars
-        })}
+  return <details className="group rounded-lg border border-border">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-sm text-foreground">
+        <span className="min-w-0">
+          <span className="font-medium">{t("disclosure.heading")}</span>{" "}
+          <span className="text-foreground-muted">
+            {t("disclosure.summary", {
+            targetCount: disclosure.targets.length,
+            targetChars: disclosure.totalTargetChars,
+            referenceCount: disclosure.references.length,
+            referenceChars: disclosure.totalReferenceChars
+          })}
+          </span>
         </span>
-        <span className="float-right text-xs text-foreground-subtle group-open:hidden">
+        <span className="shrink-0 text-xs text-foreground-subtle group-open:hidden">
           {t("disclosure.expand")}
         </span>
-        <span className="float-right hidden text-xs text-foreground-subtle group-open:inline">
+        <span className="hidden shrink-0 text-xs text-foreground-subtle group-open:inline">
           {t("disclosure.collapse")}
         </span>
       </summary>
@@ -151,7 +154,7 @@ function DisclosureList({
   children: React.ReactNode;
 }) {
   return <div>
-      <div className="text-xs font-medium uppercase tracking-wide text-foreground-muted">
+      <div className="text-xs font-medium text-foreground-muted">
         {heading}
       </div>
       <ul className="mt-1 max-h-32 list-disc space-y-1 overflow-y-auto pl-5 text-sm leading-5 text-foreground-muted">
@@ -200,12 +203,12 @@ function LevelSelector({
   // on any change regardless — this keeps the UI honest about it).
   const locked = flow.terms.status === "accepting";
   return <fieldset className="space-y-1.5" disabled={locked}>
-      <legend className="text-xs font-medium uppercase tracking-wide text-foreground-muted">
+      <legend className="text-xs font-medium text-foreground-muted">
         {t("level.heading")}
       </legend>
-      <div className="space-y-1" role="radiogroup">
-        {POLISH_CONTEXT_LEVELS.map(value => <label key={value} className={cn("flex cursor-pointer items-start gap-2 rounded-md border px-3 py-2 text-sm", level === value ? "border-accent-border bg-accent-soft" : "border-border hover:bg-surface-hover", locked && "pointer-events-none opacity-60")}>
-            <input type="radio" name="polish-context-level" className="mt-1 size-3.5" checked={level === value} disabled={locked} onChange={() => flow.setLevel(value as PolishContextLevel)} />
+      <div className="space-y-1.5" role="radiogroup">
+        {POLISH_CONTEXT_LEVELS.map(value => <label key={value} className={cn("flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors", level === value ? "border-accent-border bg-accent-soft" : "border-border hover:border-border-strong hover:bg-surface-hover/60", locked && "pointer-events-none opacity-60")}>
+            <input type="radio" name="polish-context-level" className="mt-1 size-3.5 cursor-pointer accent-accent" checked={level === value} disabled={locked} onChange={() => flow.setLevel(value as PolishContextLevel)} />
             <span>
               <span className="block font-medium text-foreground">{t(`level.l${value}`)}</span>
               <span className="block text-xs leading-5 text-foreground-muted">
@@ -227,19 +230,19 @@ function StyleSelector({
   // Locked during terms acceptance — see LevelSelector.
   const locked = flow.terms.status === "accepting";
   return <div className="space-y-2">
-      <div className="text-xs font-medium uppercase tracking-wide text-foreground-muted">
+      <div className="text-xs font-medium text-foreground-muted">
         {t("style.heading")}
       </div>
       <div className="flex flex-wrap gap-1.5">
         {POLISH_STYLE_PRESETS.map(preset => {
         const selected = params.stylePreset === preset;
-        return <button key={preset} type="button" aria-pressed={selected} disabled={locked} onClick={() => flow.setStylePreset(selected ? undefined : preset)} className={cn("rounded-full border px-2.5 py-1 text-xs font-medium transition-colors", selected ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-foreground-muted hover:bg-surface-hover")}>
+        return <button key={preset} type="button" aria-pressed={selected} disabled={locked} onClick={() => flow.setStylePreset(selected ? undefined : preset)} className={cn("cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-colors", selected ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-foreground-muted hover:border-border-strong hover:bg-surface-hover hover:text-foreground")}>
               {t(`style.presets.${preset}`)}
             </button>;
       })}
       </div>
       <div className="space-y-1">
-        <textarea value={instruction} maxLength={MAX_STYLE_INSTRUCTION_CHARS} rows={2} disabled={locked} onChange={event => flow.setStyleInstruction(event.target.value)} placeholder={t("style.customPlaceholder")} aria-label={t("style.heading")} className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-foreground-subtle focus:outline-none focus:ring-2 focus:ring-ring" />
+        <Textarea value={instruction} maxLength={MAX_STYLE_INSTRUCTION_CHARS} rows={2} disabled={locked} onChange={event => flow.setStyleInstruction(event.target.value)} placeholder={t("style.customPlaceholder")} aria-label={t("style.heading")} className="min-h-0" />
         <div className="text-right text-xs text-foreground-subtle">
           {t("style.counter", {
           count: instruction.length,
@@ -279,12 +282,12 @@ function TermsRow({
   if (!selected) return null;
   const provider = selected.legalDisplay.provider.recipient_name!;
   // required | accepting — the progressive consent checkbox (roadmap).
-  return <div className={cn("rounded-md border px-3 py-2", terms.serverRejected ? "border-danger-border bg-danger-soft" : "border-border bg-surface-hover")}>
-      <label className="flex items-start gap-2 text-sm leading-5 text-foreground-muted">
-        <input type="checkbox" className="mt-1 size-4 rounded border-border-strong" checked={terms.checked} disabled={terms.status === "accepting"} onChange={event => terms.setChecked(event.target.checked)} />
+  return <div className={cn("rounded-lg border px-3 py-2.5", terms.serverRejected ? "border-danger-border bg-danger-soft" : "border-border bg-surface-hover/70")}>
+      <label className="flex cursor-pointer items-start gap-2 text-sm leading-5 text-foreground-muted">
+        <input type="checkbox" className="mt-1 size-4 cursor-pointer rounded border-border-strong accent-accent" checked={terms.checked} disabled={terms.status === "accepting"} onChange={event => terms.setChecked(event.target.checked)} />
         <span>
           {t("terms.agreePrefix")}{" "}
-          <Link className="font-medium text-accent-soft-foreground hover:text-accent" href={aiDisclosureHref(selected.legalDisplay)} target="_blank" rel="noopener noreferrer">
+          <Link className="font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground hover:opacity-80" href={aiDisclosureHref(selected.legalDisplay)} target="_blank" rel="noopener noreferrer">
             {t("terms.aiTerms", { provider })}
           </Link>
           .

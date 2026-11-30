@@ -42,7 +42,7 @@ export function TextItemsEditor({
           <div className="space-y-1.5">
             <div className="flex items-center gap-1">
               {dragHandle}
-              <span className="text-xs font-medium uppercase tracking-wide text-foreground-muted">
+              <span className="text-xs font-medium text-foreground-muted">
                 {t("TextItems.itemLabel", { index: index + 1 })}
               </span>
               <div className="ml-auto flex items-center gap-1">
@@ -60,6 +60,7 @@ export function TextItemsEditor({
                   type="button"
                   variant="ghost"
                   size="icon"
+                  className="text-foreground-subtle hover:bg-danger-soft hover:text-danger-foreground"
                   aria-label={t("TextItems.removeAria")}
                   onClick={() => remove(index)}
                 >
@@ -71,7 +72,13 @@ export function TextItemsEditor({
           </div>
         )}
       />
-      <Button type="button" variant="secondary" onClick={() => append(textItem() as never)}>
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        className="border-dashed border-border-strong/80 bg-transparent text-foreground-muted shadow-none hover:bg-surface-hover hover:text-foreground"
+        onClick={() => append(textItem() as never)}
+      >
         <Plus />
         {addLabel}
       </Button>

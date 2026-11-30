@@ -152,7 +152,7 @@ export function DropdownMenuContent({
         collisionPadding={collisionPadding}
         onCloseAutoFocus={composeEventHandlers(onCloseAutoFocus, handleCloseAutoFocus)}
         className={cn(
-          "z-50 min-w-40 max-h-[calc(100vh-1rem)] max-w-[calc(100vw-1rem)] overflow-auto rounded-md border border-border bg-surface p-1.5 text-foreground shadow-lg outline-none",
+          "dropdown-menu-content z-50 min-w-40 max-h-[calc(100vh-1rem)] max-w-[calc(100vw-1rem)] overflow-auto rounded-lg border border-border bg-surface p-1 text-foreground shadow-lg outline-none dark:border-border-strong dark:shadow-2xl dark:shadow-black/50",
           className,
         )}
         {...props}
@@ -175,7 +175,7 @@ export function DropdownMenuItem({
     <DropdownMenuPrimitive.Item
       ref={ref}
       className={cn(
-        "relative flex h-9 w-full cursor-default select-none items-center gap-2 rounded px-2 text-left text-sm text-foreground-muted outline-none transition-colors focus:bg-surface-hover focus:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:size-4",
+        "relative flex h-8 w-full cursor-pointer select-none items-center gap-2 rounded-md px-2 text-left text-sm text-foreground-muted outline-none transition-colors focus:bg-surface-hover focus:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:size-4",
         className,
       )}
       {...props}
@@ -212,7 +212,7 @@ export function DropdownMenuSeparator({
   return (
     <DropdownMenuPrimitive.Separator
       ref={ref}
-      className={cn("-mx-1.5 my-1 h-px bg-border", className)}
+      className={cn("-mx-1 my-1 h-px bg-border", className)}
       {...props}
     />
   );

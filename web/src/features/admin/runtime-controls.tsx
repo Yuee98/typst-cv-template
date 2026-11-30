@@ -75,7 +75,7 @@ export function AdminRuntimeControls({
   }
   const values = mode === "view" ? context.control : draft;
   return <div className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface p-4"><div><h3 className="text-sm font-semibold">{l("AI service settings", "AI 服务设置")}</h3><p className="mt-1 text-sm text-foreground-muted">{context.control.enabled ? l("Enabled", "已启用") : l("Disabled", "未启用")} · {context.control.audience === "ALL" ? l("All accounts", "全部账户") : l("Allowed accounts", "指定账户")}</p></div><div className="flex gap-2"><Button size="sm" variant="secondary" onClick={() => open("view")}>{l("View", "查看")}</Button><Button size="sm" variant="secondary" onClick={() => open("edit")}>{l("Edit", "编辑")}</Button></div></div>
-    <Button disabled={emergency.busy || !context.control.enabled} type="button" variant="secondary" onClick={() => void emergency.submit({
+    <Button disabled={emergency.busy || !context.control.enabled} type="button" variant="destructive" onClick={() => void emergency.submit({
       operation: "admin_ai_disable",
       contract_code: "cv_app_db_2",
       database_instance_id: context.database_instance_id,
@@ -97,11 +97,11 @@ export function AdminRuntimeControls({
         event.preventDefault();
         void save();
       }}><fieldset disabled={!enabled || mutation.busy || mutation.uncertain} hidden={!enabled} className="space-y-4">
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.enabled} onChange={event => changeDraft({
+        <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" className="size-4 cursor-pointer accent-accent" checked={draft.enabled} onChange={event => changeDraft({
               ...draft,
               enabled: event.target.checked
             })} />{l("Enable AI", "启用 AI")}</label>
-        <label className="block space-y-1 text-sm"><span>{l("Audience", "开放范围")}</span><select className="h-10 w-full rounded-md border border-border bg-bg px-3" value={draft.audience} onChange={event => changeDraft({
+        <label className="block space-y-1.5 text-sm"><span className="block text-xs font-medium text-foreground-muted">{l("Audience", "开放范围")}</span><select className="h-9 w-full cursor-pointer rounded-md border border-border bg-surface px-3 text-sm text-foreground shadow-2xs outline-none transition-colors hover:border-border-strong focus:border-border-strong focus:ring-2 focus:ring-ring/25 dark:border-white/[0.1]" value={draft.audience} onChange={event => changeDraft({
               ...draft,
               audience: event.target.value as "ALL" | "ALLOWLIST"
             })}><option value="ALLOWLIST">{l("Allowed accounts", "指定账户")}</option><option value="ALL">{l("All accounts", "全部账户")}</option></select></label>

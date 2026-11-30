@@ -101,20 +101,20 @@ export function AuthModal({
           placeholder={t("placeholder.password")}
         />
         {mode === "signUp" && (
-          <label className="flex items-start gap-2 rounded-md border border-border bg-surface-hover px-3 py-2 text-sm leading-5 text-foreground-muted">
+          <label className="flex cursor-pointer items-start gap-2 rounded-md border border-border bg-surface-hover/70 px-3 py-2 text-sm leading-5 text-foreground-muted">
             <input
               type="checkbox"
-              className="mt-1 size-4 rounded border-border-strong"
+              className="mt-1 size-4 cursor-pointer rounded border-border-strong accent-accent"
               checked={termsAccepted}
               onChange={(event) => onTermsAcceptedChange(event.target.checked)}
             />
             <span>
               {t("terms.agreeTo")}{" "}
-              <Link className="font-medium text-accent-soft-foreground hover:text-accent" href="/terms" target="_blank" rel="noreferrer">
+              <Link className="font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground hover:opacity-80" href="/terms" target="_blank" rel="noreferrer">
                 {t("terms.termsOfUse")}
               </Link>{" "}
               {t("terms.andAcknowledge")}{" "}
-              <Link className="font-medium text-accent-soft-foreground hover:text-accent" href="/privacy" target="_blank" rel="noreferrer">
+              <Link className="font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground hover:opacity-80" href="/privacy" target="_blank" rel="noreferrer">
                 {t("terms.privacyPolicy")}
               </Link>
               .
