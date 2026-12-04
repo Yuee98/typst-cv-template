@@ -101,7 +101,7 @@ export function AdminRuntimeControls({
               ...draft,
               enabled: event.target.checked
             })} />{l("Enable AI", "启用 AI")}</label>
-        <label className="block space-y-1.5 text-sm"><span className="block text-xs font-medium text-foreground-muted">{l("Audience", "开放范围")}</span><select className="h-9 w-full cursor-pointer rounded-md border border-border bg-surface px-3 text-sm text-foreground shadow-2xs outline-none transition-colors hover:border-border-strong focus:border-border-strong focus:ring-2 focus:ring-ring/25 dark:border-white/[0.1]" value={draft.audience} onChange={event => changeDraft({
+        <label className="block space-y-1.5 text-sm"><span className="block text-xs font-medium text-foreground-muted">{l("Audience", "开放范围")}</span><select className="h-9 w-full cursor-pointer rounded-md border border-border bg-surface px-3 text-sm text-foreground shadow-2xs outline-none transition-colors hover:border-border-strong focus:border-border-strong focus:ring-2 focus:ring-ring/25 dark:border-white/[0.08] dark:bg-[#09090c] dark:hover:border-white/[0.15]" value={draft.audience} onChange={event => changeDraft({
               ...draft,
               audience: event.target.value as "ALL" | "ALLOWLIST"
             })}><option value="ALLOWLIST">{l("Allowed accounts", "指定账户")}</option><option value="ALL">{l("All accounts", "全部账户")}</option></select></label>

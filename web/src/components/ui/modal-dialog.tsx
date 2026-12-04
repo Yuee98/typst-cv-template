@@ -63,7 +63,7 @@ export function ModalDialog({
   return (
     <Root open={open} onOpenChange={(nextOpen) => { if (!nextOpen && !closeDisabled) onClose(); }}>
       <Portal>
-        <Overlay className="modal-overlay fixed inset-0 z-50 bg-black/50 backdrop-blur-sm print:hidden" />
+        <Overlay className="modal-overlay fixed inset-0 z-50 bg-black/50 backdrop-blur-sm dark:bg-black/65 print:hidden" />
         <Content
           aria-modal="true"
           onOpenAutoFocus={(event) => {
@@ -84,7 +84,7 @@ export function ModalDialog({
           onPointerDownOutside={onPointerDownOutside}
           {...descriptionAriaProps}
           className={cn(
-            "modal-content fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xl outline-none dark:border-border-strong dark:shadow-2xl dark:shadow-black/60",
+            "modal-content fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xl outline-none dark:border-white/[0.11] dark:bg-[#141418] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_64px_-12px_rgba(0,0,0,0.85)]",
             className,
           )}
         >

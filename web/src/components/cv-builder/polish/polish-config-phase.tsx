@@ -88,7 +88,7 @@ function AvailabilityDisclosure({
   const selected = candidate.configurations.find(option => option.configId === candidate.selectedConfigId);
   return <div className="space-y-2 rounded-lg border border-accent-border bg-accent-soft px-3 py-2.5 text-sm">
     <label className="block text-xs font-medium text-foreground-muted" htmlFor="polish-provider-choice">{zh ? "选择 AI 服务" : "Choose AI service"}</label>
-    <select id="polish-provider-choice" className="h-9 w-full cursor-pointer rounded-md border border-border bg-surface px-3 text-sm text-foreground shadow-2xs outline-none transition-colors hover:border-border-strong focus:border-border-strong focus:ring-2 focus:ring-ring/25 dark:border-white/[0.1] dark:bg-surface" value={candidate.selectedConfigId ?? ""} onChange={event => flow.selectConfiguration(event.target.value)}>
+    <select id="polish-provider-choice" className="h-9 w-full cursor-pointer rounded-md border border-border bg-surface px-3 text-sm text-foreground shadow-2xs outline-none transition-colors hover:border-border-strong focus:border-border-strong focus:ring-2 focus:ring-ring/25 dark:border-white/[0.08] dark:bg-[#09090c] dark:hover:border-white/[0.15]" value={candidate.selectedConfigId ?? ""} onChange={event => flow.selectConfiguration(event.target.value)}>
       <option value="" disabled>{zh ? "请选择一个可用选项" : "Select an available option"}</option>
       {candidate.configurations.map(option => <option key={option.configId} value={option.configId} disabled={option.status === "UNAVAILABLE"}>{option.displayName}{option.status === "UNAVAILABLE" ? zh ? "（暂不可用）" : " (unavailable)" : ""}</option>)}
     </select>

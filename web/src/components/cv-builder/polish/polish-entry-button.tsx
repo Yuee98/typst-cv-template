@@ -42,7 +42,7 @@ export function PolishEntryButton({
       type="button"
       variant="ghost"
       size="icon"
-      className="ai-polish-entry-button"
+      className="ai-polish-entry-button text-indigo-600/75 hover:bg-indigo-500/[0.09] hover:text-indigo-600 disabled:text-foreground-subtle dark:text-indigo-300/75 dark:hover:bg-indigo-400/[0.14] dark:hover:text-indigo-200"
       aria-label={label}
       {...(disabled ? { disabled: true } : { title: label })}
       onClick={() => entry.requestPolish(scope)}

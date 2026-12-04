@@ -54,7 +54,7 @@ function StatusBadge({ status, label, percent }: { status: PreviewStatus; label:
 }
 
 const PAGE_CLASS =
-  "typst-page-shell bg-white shadow-[0_2px_8px_rgba(9,9,11,0.06),0_12px_32px_-8px_rgba(9,9,11,0.12)] ring-1 ring-black/[0.06] dark:brightness-[0.84] dark:shadow-2xl dark:shadow-black/60 dark:ring-white/10";
+  "typst-page-shell bg-white shadow-[0_2px_8px_rgba(9,9,11,0.06),0_12px_32px_-8px_rgba(9,9,11,0.12)] ring-1 ring-black/[0.06] dark:brightness-[0.89] dark:shadow-[0_4px_16px_rgba(0,0,0,0.5),0_20px_48px_-12px_rgba(0,0,0,0.8)] dark:ring-white/10";
 
 export function PreviewPane({
   svg,

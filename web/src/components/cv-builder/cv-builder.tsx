@@ -49,9 +49,11 @@ export function CvBuilder() {
       <PolishBoundary form={h.form} documentId={h.activeDocumentId} encrypted={h.activeDocument?.storageKind === "encrypted"} session={h.session} supabase={h.supabase} onRequestSignIn={() => h.authModal.openModal("signIn")}>
         <AppShell>
         <CvToolbar session={h.session} cloudStatus={h.cloudStatus} termsStatus={h.termsGate.status} supabaseConfigured={h.supabaseConfigured} onOpenAuthModal={h.authModal.openModal} onSyncCloud={() => void h.refreshCloudDocuments()} onSignOut={() => void h.signOut()} libraryOpen={libraryOpen} onOpenLibrary={() => setLibraryOpen(true)} libraryTriggerRef={libraryTriggerRef} />
-        {h.libraryError && !libraryOpen && <div role="alert" className="flex shrink-0 items-start justify-between gap-3 rounded-md border border-danger-border bg-danger-soft px-3 py-2 text-sm text-danger-foreground print:hidden">
-          <p>{h.libraryError}</p>
-          <Button type="button" variant="ghost" size="icon" aria-label={tLibrary("dismiss")} onClick={() => h.setLibraryError(null)}><X /></Button>
+        {h.libraryError && !libraryOpen && <div className="cv-app-content-inset shrink-0 print:hidden">
+          <div role="alert" className="flex items-start justify-between gap-3 rounded-md border border-danger-border bg-danger-soft px-3 py-2 text-sm text-danger-foreground">
+            <p>{h.libraryError}</p>
+            <Button type="button" variant="ghost" size="icon" aria-label={tLibrary("dismiss")} onClick={() => h.setLibraryError(null)}><X /></Button>
+          </div>
         </div>}
         <Workspace library={<ResponsiveLibrary open={libraryOpen} onOpenChange={setLibraryOpen} triggerRef={libraryTriggerRef} title={tLibrary("title")}>
           {docked => <CvLibrarySidebar documents={h.documents} activeDocumentId={h.activeDocumentId} collapsed={docked ? h.libraryCollapsed : false} inDrawer={!docked} cloudActionsEnabled={h.cloudActionsEnabled} error={libraryOpen ? h.libraryError : null} onToggleCollapsed={docked ? h.toggleLibraryCollapsed : () => setLibraryOpen(false)} onCreateEmpty={() => { setLibraryOpen(false); void h.createEmptyDocument(); }} onCreateSample={() => { setLibraryOpen(false); void h.createSampleDocument(); }} onImportFile={file => { setLibraryOpen(false); void h.importJson(file); }} onSelect={id => { setLibraryOpen(false); void h.selectDocument(id); }} onRename={id => void h.openRenameDialog(id)} onDuplicate={id => void h.openDuplicateDialog(id)} onReorder={h.reorderDocuments} onDelete={id => void h.openDeleteDialog(id)} onMoveToCloud={id => void h.moveToCloud(id)} onEnableEncryption={id => void h.openEnableEncryptionModal(id)} onDismissError={() => h.setLibraryError(null)} restoreFocusRef={deleteRestoreFocusRef} />}

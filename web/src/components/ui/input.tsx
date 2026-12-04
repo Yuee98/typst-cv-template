@@ -13,7 +13,7 @@ export function Input({
       ref={ref}
       type={type}
       className={cn(
-        "h-9 w-full rounded-md border border-border bg-surface px-3 text-sm text-foreground shadow-2xs outline-none transition-colors placeholder:text-foreground-subtle hover:border-border-strong focus:border-border-strong focus:ring-2 focus:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/[0.1] dark:bg-white/[0.04] dark:hover:border-white/[0.18]",
+        "h-9 w-full rounded-md border border-border bg-surface px-3 text-sm text-foreground shadow-2xs outline-none transition-colors placeholder:text-foreground-subtle hover:border-border-strong focus:border-border-strong focus:ring-2 focus:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/[0.08] dark:bg-[#09090c] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)] dark:hover:border-white/[0.15] dark:focus:border-white/[0.24] dark:focus:bg-[#0b0b0f]",
         className,
       )}
       {...props}

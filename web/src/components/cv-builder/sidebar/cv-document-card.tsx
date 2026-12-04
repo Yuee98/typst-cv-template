@@ -80,8 +80,8 @@ export function CvDocumentCard({
       className={cn(
         "group relative cursor-pointer rounded-lg border transition-all duration-150",
         selected
-          ? "border-border-strong bg-surface-hover/90 shadow-2xs before:absolute before:inset-y-2.5 before:left-1 before:w-0.5 before:rounded-full before:bg-accent dark:border-white/[0.16] dark:bg-white/[0.08]"
-          : "border-border/80 bg-surface hover:border-border-strong hover:bg-surface-hover/50 dark:border-white/[0.07] dark:bg-white/[0.025] dark:hover:bg-white/[0.05]",
+          ? "border-border-strong bg-surface-hover/90 shadow-2xs before:absolute before:inset-y-2.5 before:left-1 before:w-0.5 before:rounded-full before:bg-accent dark:border-white/[0.13] dark:bg-white/[0.065] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
+          : "border-border/80 bg-surface hover:border-border-strong hover:bg-surface-hover/50 dark:border-white/[0.06] dark:bg-white/[0.02] dark:hover:border-white/[0.11] dark:hover:bg-white/[0.045]",
       )}
     >
       <button

@@ -19,7 +19,7 @@ export function SectionHeader({ name, actions }: { name: string; actions?: React
   return (
     <div
       className={cn(
-        "grid gap-3 sm:items-end",
+        "grid gap-3 max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-2 max-sm:[&>:first-child]:basis-full sm:items-end",
         actions
           ? "sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]"
           : "sm:grid-cols-[minmax(0,1fr)_auto_auto]",
@@ -28,7 +28,7 @@ export function SectionHeader({ name, actions }: { name: string; actions?: React
       <Field label={t("Shared.sectionTitle")}>
         <Input {...register(fieldPath(`${basePath}.title`))} />
       </Field>
-      <label className="flex h-9 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-md border border-border/80 bg-surface-hover/50 px-2.5 text-sm text-foreground-muted transition-colors hover:border-border-strong hover:text-foreground dark:bg-white/[0.03]">
+      <label className="flex h-9 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-md border border-border/80 bg-surface-hover/50 px-2.5 text-sm text-foreground-muted transition-colors hover:border-border-strong hover:text-foreground dark:border-white/[0.08] dark:bg-[#09090c]/85 dark:hover:border-white/[0.15]">
         <input
           type="checkbox"
           {...register(fieldPath(`${basePath}.isDisplay`))}
@@ -36,7 +36,7 @@ export function SectionHeader({ name, actions }: { name: string; actions?: React
         />
         {t("Shared.show")}
       </label>
-      <label className="flex h-9 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-md border border-border/80 bg-surface-hover/50 px-2.5 text-sm text-foreground-muted transition-colors hover:border-border-strong hover:text-foreground dark:bg-white/[0.03]">
+      <label className="flex h-9 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-md border border-border/80 bg-surface-hover/50 px-2.5 text-sm text-foreground-muted transition-colors hover:border-border-strong hover:text-foreground dark:border-white/[0.08] dark:bg-[#09090c]/85 dark:hover:border-white/[0.15]">
         <input
           type="checkbox"
           {...register(fieldPath(`${basePath}.pageBreakBefore`))}
@@ -44,7 +44,7 @@ export function SectionHeader({ name, actions }: { name: string; actions?: React
         />
         {t("Shared.startOnNewPage")}
       </label>
-      {actions && <div className="flex h-9 items-center gap-1">{actions}</div>}
+      {actions && <div className="flex h-9 items-center gap-1 max-sm:ml-auto">{actions}</div>}
     </div>
   );
 }
