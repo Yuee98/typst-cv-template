@@ -137,7 +137,7 @@ function PolishItemCard({
       className={cn(
         "rounded-md border px-3 py-2.5",
         item.state === "accepted" && "border-success-border bg-success-soft/40",
-        item.state === "rejected" && "border-border opacity-75",
+        item.state === "rejected" && "border-border bg-bg/35",
         item.state === "pending" && "border-border",
       )}
     >

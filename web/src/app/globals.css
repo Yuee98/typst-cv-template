@@ -14,6 +14,12 @@
   --foreground: #09090b;
   --foreground-muted: #52525b;
   --foreground-subtle: #71717a;
+  --button-secondary-bg: var(--surface);
+  --button-secondary-border: var(--border);
+  --button-secondary-shadow: var(--shadow-2xs);
+  --button-secondary-hover-bg: var(--surface-hover);
+  --button-secondary-hover-border: var(--border-strong);
+  --button-ghost-hover-bg: var(--surface-hover);
   --accent: #18181b;
   --accent-hover: #27272a;
   --accent-foreground: #ffffff;
@@ -46,7 +52,13 @@
   --border-strong: rgba(255, 255, 255, 0.14);
   --foreground: #f4f4f6;
   --foreground-muted: #9898a3;
-  --foreground-subtle: #666672;
+  --foreground-subtle: #8c8c98;
+  --button-secondary-bg: rgb(255 255 255 / 4.5%);
+  --button-secondary-border: rgb(255 255 255 / 9%);
+  --button-secondary-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
+  --button-secondary-hover-bg: rgb(255 255 255 / 9%);
+  --button-secondary-hover-border: rgb(255 255 255 / 16%);
+  --button-ghost-hover-bg: rgb(255 255 255 / 7%);
   --accent: #fafafa;
   --accent-hover: #e4e4e7;
   --accent-foreground: #09090b;
@@ -602,6 +614,10 @@ body:has(.cv-app-shell) {
 .dark .ai-polish-entry-button:not(:disabled):hover .ai-polish-icon,
 .dark .ai-polish-entry-button:not(:disabled):focus-visible .ai-polish-icon {
   filter: drop-shadow(0 0 6px rgba(165, 180, 252, 0.45));
+
+  @media (forced-colors: active) {
+    filter: none;
+  }
 }
 
 .ai-polish-entry-button:not(:disabled):hover .ai-polish-icon__spark--secondary,
@@ -666,10 +682,6 @@ body:has(.cv-app-shell) {
 }
 
 @media (forced-colors: active) {
-  .ai-polish-icon {
-    filter: none;
-  }
-
   .ai-polish-icon__spark {
     opacity: 1;
     fill: currentColor;

@@ -12,9 +12,9 @@ const buttonVariants = cva(
         default:
           "border-accent bg-accent text-accent-foreground shadow-xs hover:border-accent-hover hover:bg-accent-hover",
         secondary:
-          "border-border bg-surface text-foreground shadow-2xs hover:border-border-strong hover:bg-surface-hover dark:border-white/[0.09] dark:bg-white/[0.045] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:border-white/[0.16] dark:hover:bg-white/[0.09]",
+          "border-(color:--button-secondary-border) bg-(--button-secondary-bg) text-foreground shadow-(--button-secondary-shadow) hover:border-(color:--button-secondary-hover-border) hover:bg-(--button-secondary-hover-bg)",
         ghost:
-          "border-transparent bg-transparent text-foreground-muted hover:bg-surface-hover hover:text-foreground dark:hover:bg-white/[0.07]",
+          "border-transparent bg-transparent text-foreground-muted hover:bg-(--button-ghost-hover-bg) hover:text-foreground",
         destructive:
           "border-danger-border bg-danger-soft text-danger-foreground hover:bg-danger/15",
       },
