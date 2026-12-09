@@ -78,6 +78,7 @@ describe("PolishConfigPhase exact provider reading links", () => {
     const option = screen.getByRole("option", { name: "Fast writing" }) as HTMLOptionElement;
     expect(option.value).toBe(flow.availabilityCandidate!.selectedConfigId);
     expect(screen.getByRole("checkbox", { name: /DeepSeek/ })).toBeTruthy();
+    expect(screen.getByText("Processed by DeepSeek")).toBeTruthy();
     expect(screen.queryByRole("option", { name: /DeepSeek/ })).toBeNull();
   });
   it.each(["zh", "en"] as const)("keeps %s full disclosure off the dialog and preserves the important reminders", locale => {
@@ -125,6 +126,26 @@ describe("PolishConfigPhase exact provider reading links", () => {
     render(renderPhase(flow));
     expect(screen.queryByRole("checkbox")).toBeNull();
     expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.getByText("Processed by DeepSeek")).toBeTruthy();
+    expect(flow.confirm).not.toHaveBeenCalled();
+  });
+
+  it("summarizes the selected options while advanced controls are collapsed", () => {
+    const flow = makeFlow();
+    flow.state.params.stylePreset = "concise";
+    flow.state.params.styleInstruction = "Make it direct.";
+    render(renderPhase(flow));
+
+    const summary = screen.getByText(messagesEn.PolishDialog.advanced.heading).closest("summary")!;
+    const details = summary.closest("details")!;
+    expect(details.open).toBe(false);
+    expect(summary.textContent).toContain("Level 1 · sibling items · Concise · Custom instruction");
+    expect(screen.getByRole("checkbox", { name: /DeepSeek/ })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Choose AI service" })).toBeTruthy();
+
+    fireEvent.click(summary);
+    expect(details.open).toBe(true);
+    expect(screen.getByRole("textbox", { name: "Polish style" })).toBeTruthy();
     expect(flow.confirm).not.toHaveBeenCalled();
   });
 
@@ -132,6 +153,7 @@ describe("PolishConfigPhase exact provider reading links", () => {
     const flow = makeFlow();
     flow.terms = { ...flow.terms, status: "accepting", checked: true };
     render(renderPhase(flow));
+    fireEvent.click(screen.getByText(messagesEn.PolishDialog.advanced.heading).closest("summary")!);
     expect((screen.getByRole("checkbox") as HTMLInputElement).disabled).toBe(true);
     expect((screen.getByRole("textbox") as HTMLTextAreaElement).disabled).toBe(true);
     for (const radio of screen.getAllByRole("radio")) expect((radio as HTMLInputElement).disabled).toBe(true);

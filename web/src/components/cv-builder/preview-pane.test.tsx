@@ -9,7 +9,7 @@ const messages = {
   PreviewPane: {
     title: "Preview",
     emptyHint: "Your preview will appear here.",
-    status: { waiting: "Waiting", loadingAssets: "Loading assets", compiling: "Compiling", ready: "Ready", error: "Error" },
+    status: { waiting: "Waiting", loadingAssets: "Loading assets", compiling: "Compiling", updating: "Updating preview", ready: "Ready", error: "Error" },
     pagePosition: "Page {page} of {total}",
   },
 };

@@ -3,13 +3,17 @@ import { useEffect, useRef, useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { useTranslations } from "next-intl";
 
-import { cloudDraftTick, matchesCvBaseline, type CvBaseline } from "@/lib/cv/baseline";
+import { cloudDraftTick, type CvBaseline } from "@/lib/cv/baseline";
 import { errorMessage } from "@/lib/cv/cv-utils";
 import { cvSchema, type CvData } from "@/lib/cv/schema";
 import type { CvDocumentSummary } from "@/lib/cv/storage";
 import { buildTypstDocument } from "@/lib/cv/typst";
 import { defaultLocale, type Locale } from "@/i18n/routing";
 import { renderTypstSvg, type LoadStage } from "@/lib/typst/render";
+
+export type CvPreviewStatus = LoadStage | "updating";
+
+const UPDATE_INDICATOR_DELAY = 180;
 
 export function useCvPreview({
   tImportExport,
@@ -20,7 +24,6 @@ export function useCvPreview({
   form,
   getDirtyBaseline,
   initializedRef,
-  onDirtyChange,
   saveCurrentDocument,
   saveDraft,
   watchedData,
@@ -33,20 +36,21 @@ export function useCvPreview({
   form: UseFormReturn<CvData>;
   getDirtyBaseline: () => CvBaseline | null;
   initializedRef: MutableRefObject<boolean>;
-  onDirtyChange: (dirty: boolean) => void;
   saveCurrentDocument: (options?: { silent?: boolean }) => Promise<boolean>;
   saveDraft: (cvId: string, data: CvData) => void;
   watchedData: unknown;
 }) {
   const [svg, setSvg] = useState<string | null>(null);
-  const [status, setStatus] = useState<LoadStage>("idle");
+  const [status, setStatus] = useState<CvPreviewStatus>("idle");
   const [percent, setPercent] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const isResettingRef = useRef(false);
+  const hasPreviewRef = useRef(false);
   const renderId = useRef(0);
 
   function reset() {
     renderId.current += 1;
+    hasPreviewRef.current = false;
     setSvg(null);
     setStatus("idle");
     setPercent(null);
@@ -63,7 +67,11 @@ export function useCvPreview({
       return;
     }
 
+    let cancelled = false;
+    let progressTimer: number | undefined;
     const timer = window.setTimeout(async () => {
+      const nextRenderId = ++renderId.current;
+      const ownsRender = () => !cancelled && renderId.current === nextRenderId;
       const isResetting = isResettingRef.current;
       if (isResetting) {
         isResettingRef.current = false;
@@ -72,6 +80,7 @@ export function useCvPreview({
       const parsed = cvSchema.safeParse(form.getValues());
       if (!parsed.success) {
         setStatus("error");
+        setPercent(null);
         setError(tImportExport("currentSchemaError"));
         return;
       }
@@ -79,66 +88,72 @@ export function useCvPreview({
       // Auto-save: only for local CVs (skip during reset)
       if (!isResetting) {
         if (activeDocument?.storageKind === "local") {
-          // On success the save updates the persisted baseline itself; on
-          // failure the baseline stays put and the derived dirty flag is
-          // reported so the editor never shows a false clean state.
-          const dirty = !matchesCvBaseline(getDirtyBaseline(), activeDocumentId, parsed.data);
           const saved = await saveCurrentDocument({ silent: true });
+          if (!ownsRender()) return;
           if (!saved) {
-            onDirtyChange(dirty);
+            setStatus(hasPreviewRef.current ? "ready" : "idle");
+            setPercent(null);
             return;
           }
         } else if (activeDocument?.storageKind === "cloud") {
           // Cloud CVs: keep the localStorage draft as a safety net while the
           // form differs from the persisted baseline; a form back at the
           // baseline makes the draft redundant, so clear it instead.
-          const { dirty, action } = cloudDraftTick(getDirtyBaseline(), activeDocumentId, parsed.data);
+          const { action } = cloudDraftTick(getDirtyBaseline(), activeDocumentId, parsed.data);
           if (action === "save-draft") {
             saveDraft(activeDocumentId, parsed.data);
           } else {
             clearDraft(activeDocumentId);
           }
-          onDirtyChange(dirty);
-        } else {
-          // Encrypted CVs: no auto-save, no draft
-          onDirtyChange(!matchesCvBaseline(getDirtyBaseline(), activeDocumentId, parsed.data));
         }
       }
 
-      // Always render preview
-      const nextRenderId = renderId.current + 1;
-      renderId.current = nextRenderId;
-      setStatus("loading-assets");
-      setPercent(0);
+      const hasPreview = hasPreviewRef.current;
+      setPercent(null);
       setError(null);
+      if (hasPreview) {
+        setStatus((previous) => previous === "updating" ? previous : "ready");
+        progressTimer = window.setTimeout(() => {
+          if (ownsRender()) setStatus("updating");
+        }, UPDATE_INDICATOR_DELAY);
+      } else {
+        setStatus("loading-assets");
+      }
 
       try {
         const document = buildTypstDocument(parsed.data);
         const nextSvg = await renderTypstSvg(
           document,
-          (progress) => {
-            if (renderId.current === nextRenderId) {
+          hasPreview ? undefined : (progress) => {
+            if (ownsRender()) {
               setStatus(progress.stage);
               setPercent(progress.percent);
             }
           },
           locale,
         );
-        if (renderId.current === nextRenderId) {
+        if (ownsRender()) {
+          hasPreviewRef.current = true;
           setSvg(nextSvg);
           setStatus("ready");
           setPercent(null);
         }
       } catch (renderError) {
-        if (renderId.current === nextRenderId) {
+        if (ownsRender()) {
           setStatus("error");
           setPercent(null);
           setError(errorMessage(renderError));
         }
+      } finally {
+        window.clearTimeout(progressTimer);
       }
     }, 500);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      window.clearTimeout(progressTimer);
+    };
     // saveCurrentDocument updates document summaries, so depending on it would retrigger saves.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [watchedData, form, activeDocumentId, activeDocument?.storageKind]);

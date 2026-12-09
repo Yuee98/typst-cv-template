@@ -147,6 +147,11 @@ test.describe("local server-mode CV workflow", () => {
     await profileTab.focus();
     await profileTab.press("Space");
     await expect(profileTab).toHaveClass(/opacity-70/);
+    // The sensor attaches its document listener in a timer after activation.
+    // Let that task run before sending the next synthetic key.
+    await page.evaluate(() => new Promise<void>(resolve => {
+      requestAnimationFrame(() => setTimeout(resolve, 0));
+    }));
     await profileTab.press("ArrowRight");
     await expect(page.getByRole("status").filter({
       hasText: "over droppable area skills"
@@ -190,8 +195,9 @@ test.describe("local server-mode CV workflow", () => {
     await expect(page.locator('input[name="header.name"]')).toHaveValue("E2E Candidate");
     const downloadPromise = page.waitForEvent("download");
     await page.getByRole("button", {
-      name: "Export"
+      name: "More export formats", exact: true
     }).click();
+    await expect(page.getByRole("menuitem")).toHaveCount(3);
     await page.getByRole("menuitem", {
       name: "Data JSON",
       exact: true
@@ -211,7 +217,7 @@ test.describe("local server-mode CV workflow", () => {
     expect(exported.header?.name).toBe("E2E Candidate");
     const packageDownloadPromise = page.waitForEvent("download");
     await page.getByRole("button", {
-      name: "Export"
+      name: "More export formats", exact: true
     }).click();
     await page.getByRole("menuitem", {
       name: "Typst package",
@@ -227,11 +233,7 @@ test.describe("local server-mode CV workflow", () => {
     expect(packageBytes.includes(Buffer.from("data.json"))).toBe(true);
     const pdfDownloadPromise = page.waitForEvent("download");
     await page.getByRole("button", {
-      name: "Export"
-    }).click();
-    await page.getByRole("menuitem", {
-      name: "PDF",
-      exact: true
+      name: "Download PDF", exact: true
     }).click();
     const pdfDownload = await pdfDownloadPromise;
     const pdfPath = await pdfDownload.path();

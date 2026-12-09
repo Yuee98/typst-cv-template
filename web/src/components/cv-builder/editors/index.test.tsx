@@ -55,14 +55,16 @@ function makeCvData(): CvData {
 
 function Wrapper({
   form,
+  documentId,
   withPolishEntry,
   requestPolish,
 }: {
   form: UseFormReturn<CvData>;
+  documentId?: string;
   withPolishEntry: boolean;
   requestPolish: (scope: PolishScope) => void;
 }) {
-  const content = <CvEditor />;
+  const content = <CvEditor documentId={documentId} />;
   return (
     <NextIntlClientProvider locale="en" messages={messages}>
       <FormProvider {...form}>
@@ -77,14 +79,16 @@ function Wrapper({
 }
 
 function Harness({
+  documentId,
   withPolishEntry,
   requestPolish = vi.fn(),
 }: {
+  documentId?: string;
   withPolishEntry: boolean;
   requestPolish?: (scope: PolishScope) => void;
 }) {
   const form = useForm<CvData>({ defaultValues: makeCvData() });
-  return <Wrapper form={form} withPolishEntry={withPolishEntry} requestPolish={requestPolish} />;
+  return <Wrapper form={form} documentId={documentId} withPolishEntry={withPolishEntry} requestPolish={requestPolish} />;
 }
 
 function openSection(section: CvSectionId): void {
@@ -99,6 +103,39 @@ function openSection(section: CvSectionId): void {
 function sectionHeaderControls() {
   return screen.getByRole("checkbox", { name: messages.Editors.Shared.show }).closest("label")?.parentElement;
 }
+
+describe("CvEditor tab navigation", () => {
+  it("selects a section through the narrow-layout menu", async () => {
+    render(<Harness withPolishEntry={false} />);
+    fireEvent.keyDown(screen.getByRole("button", { name: messages.Editors.chooseSection }), { key: "ArrowDown" });
+
+    const settings = await screen.findByRole("menuitem", { name: messages.Editors.tabs.settings });
+    fireEvent.click(settings);
+
+    expect(screen.getByRole("tab", { name: messages.Editors.tabs.settings }).getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("restores a visited panel's position and expanded cards within the same document", () => {
+    const { container, rerender } = render(<Harness documentId="first" withPolishEntry={false} />);
+    const scroller = container.querySelector(".editor-scroll")!;
+    openSection("experience");
+    fireEvent.click(screen.getByRole("button", { name: "Example Corp" }));
+    fireEvent.click(screen.getByRole("button", { name: "Core services" }));
+    scroller.scrollTop = 350;
+
+    openSection("skills");
+    expect(scroller.scrollTop).toBe(0);
+    expect(screen.queryByRole("button", { name: "Example Corp" })).toBeNull();
+
+    openSection("experience");
+    expect(scroller.scrollTop).toBe(350);
+    expect(screen.getByRole("button", { name: "Core services" }).getAttribute("aria-expanded")).toBe("true");
+
+    rerender(<Harness documentId="second" withPolishEntry={false} />);
+    expect(scroller.scrollTop).toBe(0);
+    expect(screen.getByRole("button", { name: "Example Corp" }).getAttribute("aria-expanded")).toBe("false");
+  });
+});
 
 describe("CvEditor section headers and the AI entry flag", () => {
   it("flag off: the controls only contain the checkboxes", () => {

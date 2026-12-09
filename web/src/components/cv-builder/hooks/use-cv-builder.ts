@@ -2,7 +2,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { activateCloudDocument, captureExistingCloudWrite, editingCloudRevision, cloudDocumentOwner } from "@/lib/cv/cloud-storage";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocale, useTranslations } from "next-intl";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useAuthModal } from "@/components/cv-builder/hooks/use-auth-modal";
 import { useCloudSession } from "@/components/cv-builder/hooks/use-cloud-session";
@@ -23,7 +23,7 @@ import { handleCvStorageDeferredError } from "@/components/cv-builder/hooks/stor
 import { useTermsGate } from "@/components/cv-builder/hooks/use-terms-gate";
 import { parseImportedCvFile } from "@/components/cv-builder/hooks/import-cv";
 import type { Locale } from "@/i18n/routing";
-import { baselineOnFormLoad, baselineOnPersisted, createCvBaseline, type CvBaseline } from "@/lib/cv/baseline";
+import { baselineOnPersisted, createCvBaseline, stableSerializeCvData, type CvBaseline } from "@/lib/cv/baseline";
 import { cloneCvData, errorMessage, titleFromImportedData } from "@/lib/cv/cv-utils";
 import { clearCvDraft, loadCvDraft, saveCvDraft } from "@/lib/cv/draft-storage";
 import { captureEncryptionPasswordOwner, loadEncryptionPassword } from "@/lib/cv/encryption-storage";
@@ -31,6 +31,9 @@ import { cvSchema, type CvData } from "@/lib/cv/schema";
 import { getSampleCvData } from "@/lib/cv/sample-data";
 import { type CvCloudAccessAction, createCvStorageAdapters, TermsNotAcceptedError } from "@/lib/cv/storage-adapters";
 import { saveActiveCvDocumentId } from "@/lib/cv/storage";
+
+export type DocumentSaveStatus = "saving" | "saved" | "unsaved" | "error" | null;
+
 export function useCvBuilder() {
   const locale = useLocale() as Locale;
   const tActions = useTranslations("CvDocumentActions");
@@ -87,13 +90,12 @@ export function useCvBuilder() {
     supabase
   });
   const encryptionModal = useEncryptionModal(tEncryption);
-  const [isDirty, setIsDirty] = useState(false);
   // Dirty state is derived by comparing the form data against the persisted
   // baseline of the same document (see lib/cv/baseline.ts).
   const baselineRef = useRef<CvBaseline | null>(null);
+  const [baseline, setBaseline] = useState<CvBaseline | null>(null);
   const formAdoptionRef = useRef<object | null>(null);
-  // Renderable adoption state for the menu; event handlers check the live refs.
-  const [loadedDocumentId, setLoadedDocumentId] = useState<string | null>(null);
+  const loadedDocumentId = baseline?.documentId ?? null;
   const pendingDraftRevisions = useRef(new Map<string, string>());
   const form = useForm<CvData>({
     resolver: zodResolver(cvSchema),
@@ -103,6 +105,12 @@ export function useCvBuilder() {
   const watchedData = useWatch({
     control: form.control
   });
+  const serializedForm = useMemo(() => {
+    const parsed = cvSchema.safeParse(watchedData);
+    return parsed.success ? stableSerializeCvData(parsed.data) : null;
+  }, [watchedData]);
+  const isDirty = baseline !== null && loadedDocumentId === activeDocumentId &&
+    baseline.serialized !== serializedForm;
   const supabaseConfigured = Boolean(supabase);
   const cloudActionsEnabled = Boolean(supabase && session);
   const {
@@ -174,6 +182,7 @@ export function useCvBuilder() {
     tPersistence,
     activeDocument,
     activeDocumentId,
+    captureLoadedDocument,
     clearDraft,
     form,
     handleStorageDeferredError,
@@ -187,18 +196,17 @@ export function useCvBuilder() {
     tImportExport,
     locale,
     activeDocument,
-    activeDocumentId,
+    activeDocumentId: loadedDocumentId === activeDocumentId ? activeDocumentId : null,
     clearDraft,
     form,
     getDirtyBaseline,
     initializedRef,
-    onDirtyChange: setIsDirty,
     saveCurrentDocument: persistence.saveCurrentDocument,
     saveDraft,
     watchedData
   });
   const cvExport = useCvExport({
-    captureExport,
+    captureExport: captureLoadedDocument,
     locale,
     getCurrentData: getCurrentCvData,
     getDownloadTitle: currentDownloadTitle,
@@ -322,7 +330,7 @@ export function useCvBuilder() {
     cloudRevision?: string;
   }) {
     if (id.startsWith("cv_")) {
-      if (!clientRef.current || cloudDocumentOwner(clientRef.current, id) !== actorRef.current) return;
+      if (!clientRef.current || cloudDocumentOwner(clientRef.current, id) !== actorRef.current) return false;
       const revision = pendingDraftRevisions.current.get(id) ?? options?.cloudRevision;
       if (!revision) throw new Error("CONFLICT: Cloud document body revision is required.");
       activateCloudDocument(clientRef.current, id, revision);
@@ -331,24 +339,21 @@ export function useCvBuilder() {
     // The baseline must track what is persisted, which is not always what goes
     // into the form: when a local draft is recovered, the form gets the draft
     // while the baseline stays at the server data (so the doc reads dirty).
-    const {
-      baseline,
-      dirty
-    } = baselineOnFormLoad(id, data, options?.baselineData);
-    baselineRef.current = baseline;
-    formAdoptionRef.current = {};
-    setLoadedDocumentId(id);
+    setPersistedBaseline(id, options?.baselineData ?? data);
     setActiveDocumentId(id);
     saveActiveCvDocumentId(id);
     form.reset(data);
     preview.resetForFormLoad();
     setLibraryError(null);
-    setIsDirty(dirty);
+    return true;
   }
   function setPersistedBaseline(id: string, data: CvData) {
-    baselineRef.current = createCvBaseline(id, data);
+    updateBaseline(createCvBaseline(id, data));
     formAdoptionRef.current = {};
-    setLoadedDocumentId(id);
+  }
+  function updateBaseline(value: CvBaseline | null) {
+    baselineRef.current = value;
+    setBaseline(value);
   }
   function getDirtyBaseline() {
     return baselineRef.current;
@@ -369,8 +374,7 @@ export function useCvBuilder() {
     if (!result) {
       return;
     }
-    baselineRef.current = result.baseline;
-    setIsDirty(result.dirty);
+    updateBaseline(result.baseline);
     if (activeDocument?.storageKind === "cloud" && current.success) {
       if (result.dirty) saveDraft(id, current.data);
       else clearDraft(id);
@@ -392,10 +396,8 @@ export function useCvBuilder() {
   function resetActiveDocument() {
     preview.reset();
     setLibraryError(null);
-    baselineRef.current = null;
+    updateBaseline(null);
     formAdoptionRef.current = null;
-    setLoadedDocumentId(null);
-    setIsDirty(false);
   }
   async function acceptTerms() {
     if (await termsGate.accept()) {
@@ -411,11 +413,11 @@ export function useCvBuilder() {
     return Boolean(activeDocument && activeDocumentId &&
       currentId === activeDocumentId && loadedId === activeDocumentId);
   }
-  function captureExport() {
+  function captureLoadedDocument() {
     const ready = () => isExportReady(activeDocumentIdRef.current, baselineRef.current?.documentId ?? null);
     if (!ready()) return null;
     // A normal save advances the persisted baseline without replacing the
-    // adopted form. Only a new load/reset should revoke a pending export.
+    // adopted form. Only a new load/reset should revoke pending work on it.
     const adoption = formAdoptionRef.current;
     const userId = session?.user.id ?? null;
     const ownsOwner = userId ? captureEncryptionPasswordOwner(userId) : () => true;
@@ -449,6 +451,15 @@ export function useCvBuilder() {
 
   // ── return ───────────────────────────────────────────────────────
 
+  const formLoaded = isExportReady(activeDocumentId, loadedDocumentId);
+  let saveStatus: DocumentSaveStatus = null;
+  if (formLoaded) {
+    if (persistence.savingCurrentDocument) saveStatus = "saving";
+    else if (!isDirty) saveStatus = "saved";
+    else if (serializedForm !== null && serializedForm === persistence.failedSaveData) saveStatus = "error";
+    else saveStatus = "unsaved";
+  }
+
   return {
     // state
     svg: preview.svg,
@@ -462,8 +473,9 @@ export function useCvBuilder() {
     activeDocument,
     isDirty,
     saving: persistence.saving,
+    saveStatus,
     exportingFormat: cvExport.exportingFormat,
-    exportReady: isExportReady(activeDocumentId, loadedDocumentId),
+    exportReady: formLoaded,
     libraryCollapsed,
     session,
     supabase,

@@ -46,7 +46,6 @@ function renderPreview(storageKind: CvDocumentSummary["storageKind"] = "local") 
   const saveCurrentDocument = vi.fn().mockResolvedValue(true);
   const saveDraft = vi.fn();
   const clearDraft = vi.fn();
-  const onDirtyChange = vi.fn();
 
   const result = renderHook(
     () => {
@@ -62,7 +61,6 @@ function renderPreview(storageKind: CvDocumentSummary["storageKind"] = "local") 
         form,
         getDirtyBaseline: () => createCvBaseline(summary.id, sampleCvDataEn),
         initializedRef,
-        onDirtyChange,
         saveCurrentDocument,
         saveDraft,
         watchedData,
@@ -78,12 +76,12 @@ function renderPreview(storageKind: CvDocumentSummary["storageKind"] = "local") 
     },
   );
 
-  return { clearDraft, onDirtyChange, result: result.result, saveCurrentDocument, saveDraft, summary };
+  return { clearDraft, result: result.result, saveCurrentDocument, saveDraft, summary };
 }
 
-async function flushPreview() {
+async function flushPreview(ms = 500) {
   await act(async () => {
-    await vi.advanceTimersByTimeAsync(500);
+    await vi.advanceTimersByTimeAsync(ms);
   });
 }
 
@@ -113,7 +111,7 @@ describe("useCvPreview autosave and draft ownership", () => {
     expect(h.result.current.preview.status).toBe("ready");
   });
 
-  it("keeps local data dirty and skips rendering when autosave fails", async () => {
+  it("skips rendering when autosave fails", async () => {
     const h = renderPreview("local");
     h.saveCurrentDocument.mockResolvedValueOnce(false);
     act(() => {
@@ -122,7 +120,6 @@ describe("useCvPreview autosave and draft ownership", () => {
     await flushPreview();
 
     expect(h.saveCurrentDocument).toHaveBeenCalledWith({ silent: true });
-    expect(h.onDirtyChange).toHaveBeenCalledWith(true);
     expect(renderTypstSvg).not.toHaveBeenCalled();
   });
 
@@ -138,7 +135,6 @@ describe("useCvPreview autosave and draft ownership", () => {
       expect.objectContaining({ header: expect.objectContaining({ subtitle: "cloud draft" }) }),
     );
     expect(h.clearDraft).not.toHaveBeenCalled();
-    expect(h.onDirtyChange).toHaveBeenCalledWith(true);
 
     act(() => {
       h.result.current.form.reset(cloneCvData(sampleCvDataEn));
@@ -146,7 +142,6 @@ describe("useCvPreview autosave and draft ownership", () => {
     await flushPreview();
 
     expect(h.clearDraft).toHaveBeenCalledWith(h.summary.id);
-    expect(h.onDirtyChange).toHaveBeenLastCalledWith(false);
   });
 
   it("does not autosave or write plaintext drafts for encrypted documents", async () => {
@@ -159,7 +154,6 @@ describe("useCvPreview autosave and draft ownership", () => {
     expect(h.saveCurrentDocument).not.toHaveBeenCalled();
     expect(h.saveDraft).not.toHaveBeenCalled();
     expect(h.clearDraft).not.toHaveBeenCalled();
-    expect(h.onDirtyChange).toHaveBeenCalledWith(true);
     expect(renderTypstSvg).toHaveBeenCalledTimes(1);
   });
 
@@ -177,6 +171,42 @@ describe("useCvPreview autosave and draft ownership", () => {
 });
 
 describe("useCvPreview render ownership", () => {
+  it("keeps a warm preview in place and delays an indeterminate update label", async () => {
+    const h = renderPreview("encrypted");
+    await flushPreview();
+    const pending = Promise.withResolvers<string>();
+    vi.mocked(renderTypstSvg).mockReturnValueOnce(pending.promise);
+    act(() => h.result.current.form.setValue("header.subtitle", "Warm update"));
+    await flushPreview();
+    expect(h.result.current.preview.status).toBe("ready");
+    expect(h.result.current.preview.svg).toBe("<svg>rendered</svg>");
+    await flushPreview(179);
+    expect(h.result.current.preview.status).toBe("ready");
+    await flushPreview(1);
+    expect(h.result.current.preview.status).toBe("updating");
+    expect(h.result.current.preview.percent).toBeNull();
+    expect(h.result.current.preview.svg).toBe("<svg>rendered</svg>");
+    await act(async () => { pending.resolve("<svg>new</svg>"); await pending.promise; });
+    expect(h.result.current.preview.status).toBe("ready");
+    expect(h.result.current.preview.svg).toBe("<svg>new</svg>");
+  });
+
+  it("cancels a superseded update indicator before the newer edit renders", async () => {
+    const h = renderPreview("encrypted");
+    await flushPreview();
+    const pending = Promise.withResolvers<string>();
+    vi.mocked(renderTypstSvg).mockReturnValueOnce(pending.promise);
+    act(() => h.result.current.form.setValue("header.subtitle", "Earlier edit"));
+    await flushPreview();
+    act(() => h.result.current.form.setValue("header.subtitle", "Newest edit"));
+    await flushPreview(200);
+    expect(h.result.current.preview.status).toBe("ready");
+    await act(async () => { pending.resolve("<svg>superseded</svg>"); await pending.promise; });
+    expect(h.result.current.preview.svg).toBe("<svg>rendered</svg>");
+    await flushPreview(300);
+    expect(h.result.current.preview.status).toBe("ready");
+  });
+
   it("does not let a stale render completion overwrite the newer render", async () => {
     const first = Promise.withResolvers<string>();
     const second = Promise.withResolvers<string>();

@@ -237,3 +237,27 @@ describe("builder exports during restored cloud-body loading", () => {
     expect(blobs).toHaveLength(1);
   });
 });
+
+describe("document save feedback", () => {
+  it("shows a local edit as unsaved immediately and reports failure until that edit is persisted", async () => {
+    io.userId = null;
+    window.localStorage.clear();
+    const local = createLocalCvDocument(createEmptyCvData("en"), "Local save feedback");
+    saveActiveCvDocumentId(local.id);
+    const hook = renderBuilder();
+    await waitFor(() => expect(hook.result.current.saveStatus).toBe("saved"));
+
+    act(() => { hook.result.current.form.setValue("header.subtitle", "A local edit"); });
+    expect(hook.result.current.saveStatus).toBe("unsaved");
+    const blockedWrite = vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => {
+      throw new Error("Storage full");
+    });
+    await act(async () => { expect(await hook.result.current.saveCurrentDocument()).toBe(false); });
+    expect(hook.result.current.saveStatus).toBe("error");
+
+    blockedWrite.mockRestore();
+    await act(async () => { expect(await hook.result.current.saveCurrentDocument()).toBe(true); });
+    expect(hook.result.current.saveStatus).toBe("saved");
+    expect(loadCvDocument(local.id)?.data.header.subtitle).toBe("A local edit");
+  });
+});

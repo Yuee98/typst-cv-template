@@ -163,8 +163,11 @@ async function squareToolbar(page: Page, docked = false, locale: Locale = "en") 
     });
     expect(borderVisible, "the menu is borderless").toBe(false);
     if (!wrapped) {
-      expect(logo.x).toBeGreaterThanOrEqual(box.x + box.width);
-      expect(logo.x - box.x - box.width).toBeLessThanOrEqual(16);
+      const jump = header.getByRole("button", { name: /^(View preview|Back to edit|查看预览|返回编辑)$/ });
+      const jumpBox = await jump.isVisible() ? await jump.boundingBox() : null;
+      const leadingEnd = jumpBox ? jumpBox.x + jumpBox.width : box.x + box.width;
+      expect(logo.x).toBeGreaterThanOrEqual(leadingEnd);
+      expect(logo.x - leadingEnd).toBeLessThanOrEqual(16);
       expect(Math.abs(box.y + box.height / 2 - logo.y - logo.height / 2)).toBeLessThanOrEqual(1);
     }
   }
@@ -302,7 +305,9 @@ test.describe("responsive local workspace", () => {
       await page.screenshot({ path: testInfo.outputPath("workspace.png"), fullPage: !viewport.bounded });
       await noHorizontalOverflow(page);
       await squareToolbar(page, viewport.docked);
-      await expect(page.locator('a[href="#cv-preview"]')).toHaveCount(0);
+      const previewJump = page.getByRole("button", { name: "View preview", exact: true });
+      if (viewport.bounded) await expect(previewJump).toBeHidden();
+      else await expect(previewJump).toBeVisible();
       await expect(page.locator(".editor-column")).toHaveCount(1);
       await expect(page.locator(".preview-pane")).toHaveCount(1);
       const editor = (await page.locator(".editor-column").boundingBox())!;
@@ -433,9 +438,9 @@ test.describe("responsive local workspace", () => {
       expect(Math.abs(after.scrollY - before.scrollY)).toBeLessThanOrEqual(1);
       expect(Math.abs(after.headerY - before.headerY)).toBeLessThanOrEqual(1);
     };
-    for (const name of ["Theme", "Interface language", "GitHub", "Account", "Export"]) {
+    for (const name of ["Theme", "Interface language", "GitHub", "Account", "More export formats"]) {
       const trigger = page.getByRole("button", { name, exact: true });
-      if (name === "Export") await trigger.scrollIntoViewIfNeeded();
+      if (name === "More export formats") await trigger.scrollIntoViewIfNeeded();
       const before = await position();
       await trigger.click();
       const menu = page.getByRole("menu");
@@ -447,7 +452,7 @@ test.describe("responsive local workspace", () => {
       await expect(menu).toHaveCount(0);
       await expect(trigger).toBeFocused();
       await stable(before);
-      if (name !== "Export") {
+      if (name !== "More export formats") {
         await trigger.click();
         // Click a fully visible editor field, without scrolling it into view.
         // Nonmodal menu dismissal must not restore focus over this new target.
@@ -496,6 +501,88 @@ test.describe("responsive local workspace", () => {
     await expect(page.locator(".library-drawer")).toHaveCount(0);
     await expect(page.locator("body")).not.toHaveAttribute("data-scroll-locked");
     await expect(libraryTrigger(page)).toBeFocused();
+  });
+
+  test("menus and dialogs retain their surface through exit and restore focus", async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 820 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await boot(page);
+    await page.addStyleTag({ content: ".dropdown-menu-content[data-state=closed], .modal-content[data-state=closed] { animation-play-state: paused }" });
+
+    const theme = page.getByRole("button", { name: "Theme", exact: true });
+    const menu = page.locator(".dropdown-menu-content");
+    await theme.click();
+    await expect(menu).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveAttribute("data-state", "closed");
+    await expect(menu).toHaveCSS("animation-name", "menu-pop-out");
+    await theme.click();
+    await expect(menu).toHaveAttribute("data-state", "open");
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveAttribute("data-state", "closed");
+    await theme.press("Enter");
+    await expect.poll(() => menu.evaluate(element => element.contains(document.activeElement))).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveAttribute("data-state", "closed");
+    await menu.evaluate(element => element.getAnimations().forEach(animation => animation.finish()));
+    await expect(menu).toHaveCount(0);
+    await expect(theme).toBeFocused();
+
+    await page.getByRole("tab", { name: /^Experience\./ }).click();
+    await page.getByRole("button", { name: "Add experience", exact: true }).click();
+    await page.getByRole("button", { name: "Experience 1", exact: true }).click();
+    await page.getByRole("button", { name: "Project 1", exact: true }).click();
+    await page.getByRole("textbox", { name: "Detail", exact: true }).fill("Release engineering ".repeat(20));
+    const remove = page.getByRole("button", { name: "Remove project", exact: true });
+    const modal = page.locator(".modal-content");
+    await remove.click();
+    await expect(modal.getByRole("button", { name: "Cancel", exact: true })).toBeFocused();
+    const starting = await modal.evaluate(element => ({ height: element.clientHeight, text: element.textContent }));
+    await page.keyboard.press("Escape");
+    await expect(modal).toHaveAttribute("data-state", "closed");
+    await expect(modal).toHaveCSS("animation-name", "modal-pop-out");
+    const closing = await modal.evaluate(element => {
+      const animation = element.getAnimations()[0];
+      animation.currentTime = 60;
+      const bounds = element.getBoundingClientRect();
+      return {
+        height: element.clientHeight,
+        text: element.textContent,
+        offsetX: bounds.x + bounds.width / 2 - window.innerWidth / 2,
+        offsetY: bounds.y + bounds.height / 2 - window.innerHeight / 2,
+      };
+    });
+    expect(closing.height).toBe(starting.height);
+    expect(closing.text).toBe(starting.text);
+    expect(Math.abs(closing.offsetX)).toBeLessThanOrEqual(1);
+    expect(Math.abs(closing.offsetY)).toBeLessThanOrEqual(1);
+    await modal.evaluate(element => element.getAnimations().forEach(animation => animation.finish()));
+    await expect(modal).toHaveCount(0);
+    await expect(page.locator(".modal-overlay")).toHaveCount(0);
+    await expect(remove).toBeFocused();
+
+    const more = page.getByRole("button", { name: "More actions", exact: true }).first();
+    await more.click();
+    await menu.getByRole("menuitem", { name: "Rename", exact: true }).click();
+    const renameInput = modal.getByRole("textbox", { name: "Rename CV" });
+    await expect(renameInput).toBeFocused();
+    await menu.evaluate(element => element.getAnimations().forEach(animation => animation.finish()));
+    await expect(menu).toHaveCount(0);
+    await expect(renameInput).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(modal).toHaveAttribute("data-state", "closed");
+    await modal.evaluate(element => element.getAnimations().forEach(animation => animation.finish()));
+    await expect(page.locator(".modal-overlay")).toHaveCount(0);
+    await expect(more).toBeFocused();
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const [trigger, surface] of [[theme, menu], [remove, modal]] as const) {
+      await trigger.press("Enter");
+      await expect(surface).toHaveCSS("animation-name", "none");
+      await page.keyboard.press("Escape");
+      await expect(surface).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+    }
   });
 
   test("reduced motion removes drawer animation while retaining dismissal and focus behavior", async ({ page }) => {
@@ -652,6 +739,24 @@ test.describe("responsive local workspace", () => {
     await expect(editor).toBeVisible();
     await expect(previewPage).toBeVisible();
     await noHorizontalOverflow(page);
+  });
+
+  test("stacked layout jumps from a long edit to preview and returns to the field", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await boot(page);
+    await expect(page.locator(".editor-pane").getByRole("heading", { name: "Responsive first CV" })).toBeVisible();
+    await profileTab(page).click();
+    const last = page.locator('textarea[name="profile.11.body"]');
+    await last.scrollIntoViewIfNeeded();
+    await last.focus();
+    const start = await page.evaluate(() => window.scrollY);
+    await page.getByRole("button", { name: "View preview", exact: true }).click();
+    await expect(page.locator("#cv-preview")).toBeFocused();
+    await expect(page.getByRole("heading", { name: "Preview", exact: true })).toBeInViewport();
+    await page.getByRole("button", { name: "Back to edit", exact: true }).click();
+    await expect(last).toBeFocused();
+    await expect(last).toBeInViewport();
+    await expect.poll(() => page.evaluate(top => Math.abs(window.scrollY - top), start)).toBeLessThanOrEqual(1);
   });
 
   test("confirming inline deletion keeps the editor near the removed row", async ({ page }) => {

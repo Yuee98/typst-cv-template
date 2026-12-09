@@ -5,16 +5,14 @@ import { useMemo } from "react";
 import { AlertTriangle, CheckCircle2, Clock, Loader2, Maximize2, Minimize2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import type { CvPreviewStatus } from "@/components/cv-builder/hooks/use-cv-preview";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { cn } from "@/lib/utils";
-import type { LoadStage } from "@/lib/typst/render";
 import { splitTypstSvg } from "@/lib/typst/typst-svg-utils";
 
-export type PreviewStatus = LoadStage;
-
-function StatusBadge({ status, label, percent }: { status: PreviewStatus; label: string; percent: number | null }) {
-  const isActive = status === "loading-assets" || status === "compiling";
+function StatusBadge({ status, label, percent }: { status: CvPreviewStatus; label: string; percent: number | null }) {
+  const isActive = status === "loading-assets" || status === "compiling" || status === "updating";
   const Icon = isActive
     ? Loader2
     : status === "error"
@@ -37,13 +35,13 @@ function StatusBadge({ status, label, percent }: { status: PreviewStatus; label:
         status === "idle" && "border-border bg-surface-hover text-foreground-muted",
       )}
     >
-      <Icon aria-hidden className={cn("size-3.5 shrink-0", isActive && "animate-spin")} />
+      <Icon aria-hidden className={cn("size-3.5 shrink-0", isActive && "animate-spin motion-reduce:animate-none")} />
       <span aria-hidden className="min-w-0 truncate">{label}</span>
       {percent != null && (
         <>
           <span aria-hidden className="h-1.5 w-11 overflow-hidden rounded-full bg-border-strong/60">
             <span
-              className="block h-full rounded-full bg-accent transition-[width] duration-300"
+              className="block h-full rounded-full bg-accent transition-[width] duration-300 motion-reduce:transition-none"
               style={{ width: `${percent}%` }}
             />
           </span>
@@ -66,7 +64,7 @@ export function PreviewPane({
   layout,
 }: {
   svg: string | null;
-  status: PreviewStatus;
+  status: CvPreviewStatus;
   percent: number | null;
   error: string | null;
   actions?: ReactNode;
@@ -74,10 +72,11 @@ export function PreviewPane({
 }) {
   const t = useTranslations("PreviewPane");
   const toggleLabel = t(layout?.expanded ? "restoreLayout" : "expandPreview");
-  const statusLabels: Record<LoadStage, string> = {
+  const statusLabels: Record<CvPreviewStatus, string> = {
     idle: t("status.waiting"),
     "loading-assets": t("status.loadingAssets"),
     compiling: t("status.compiling"),
+    updating: t("status.updating"),
     ready: t("status.ready"),
     error: t("status.error"),
   };

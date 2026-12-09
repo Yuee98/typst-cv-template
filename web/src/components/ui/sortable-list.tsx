@@ -237,10 +237,8 @@ export function SortableAccordionList<T>({
       handleClassName={cn("-ml-2", handleClassName)}
       handleLabel={handleLabel}
       disabled={disabled}
-      onSortStart={() => {
-        setSorting(true);
-        setOpenValues([]);
-      }}
+      // Hide the bodies for drag measurements while keeping expanded items mounted.
+      onSortStart={() => setSorting(true)}
       onSortEnd={() => setSorting(false)}
       renderContainer={(children, containerClassName) => (
         <Accordion

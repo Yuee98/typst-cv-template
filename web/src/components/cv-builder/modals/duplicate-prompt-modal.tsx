@@ -9,19 +9,21 @@ import { Input } from "@/components/ui/input";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 
 export function DuplicatePromptModal({
-  open,
+  documentId,
   defaultTitle,
   onClose,
   onSubmit,
 }: {
-  open: boolean;
+  documentId: string | null;
   defaultTitle: string;
   onClose: () => void;
   onSubmit: (nextTitle: string) => void;
 }) {
   const t = useTranslations("CvDocumentActions");
   const inputRef = useRef<HTMLInputElement>(null);
-  const [value, setValue] = useState(defaultTitle);
+  const [input, setInput] = useState({ documentId, value: defaultTitle });
+  if (input.documentId !== documentId) setInput({ documentId, value: defaultTitle });
+  const { value } = input;
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,7 +34,7 @@ export function DuplicatePromptModal({
 
   return (
     <ModalDialog
-      open={open}
+      open={documentId !== null}
       title={t("duplicateTitle")}
       closeLabel={t("close")}
       initialFocusRef={inputRef}
@@ -53,7 +55,7 @@ export function DuplicatePromptModal({
         <Input
           ref={inputRef}
           value={value}
-          onChange={(event) => setValue(event.target.value)}
+          onChange={(event) => setInput({ documentId, value: event.target.value })}
           onFocus={(event) => event.target.select()}
           placeholder={t("duplicatePlaceholder")}
           aria-label={t("duplicateTitle")}

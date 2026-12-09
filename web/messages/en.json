@@ -24,6 +24,8 @@
   },
   "CvToolbar": {
     "openLibrary": "Open CV library",
+    "viewPreview": "View preview",
+    "returnToEditor": "Back to edit",
     "termsRequired": "Terms required",
     "syncing": "Syncing",
     "cloudIssue": "Cloud issue",
@@ -42,15 +44,29 @@
   },
   "CvBuilder": {
     "discardChanges": "Discard changes",
+    "discardDescription": "Discard unsaved changes to “{title}” and open the last saved version?",
+    "discarding": "Opening saved version…",
+    "cancel": "Cancel",
+    "close": "Close",
     "save": "Save",
+    "saveStatus": {
+      "saving": "Saving…",
+      "savedLocal": "Saved on device",
+      "savedCloud": "Saved to cloud",
+      "unsavedLocal": "Unsaved changes",
+      "unsavedCloud": "Not saved to cloud",
+      "error": "Save failed"
+    },
     "emptyState": "Create a CV to start editing with a live preview.",
     "createEmpty": "Create blank CV",
     "createSample": "Start from sample"
   },
   "ExportMenu": {
     "export": "Export",
-    "exporting": "Exporting",
-    "pdf": "PDF",
+    "exporting": "Exporting…",
+    "downloadPdf": "Download PDF",
+    "generatingPdf": "Generating PDF…",
+    "moreFormats": "More export formats",
     "typstPackage": "Typst package",
     "typstSource": "Typst source",
     "dataJson": "Data JSON"
@@ -200,6 +216,7 @@
       "waiting": "Waiting",
       "loadingAssets": "Loading assets",
       "compiling": "Compiling",
+      "updating": "Updating preview",
       "ready": "Ready",
       "error": "Error"
     },
@@ -207,6 +224,7 @@
   },
   "Editors": {
     "title": "Editor",
+    "chooseSection": "Sections",
     "tabs": {
       "header": "Header",
       "profile": "Profile",
@@ -373,6 +391,7 @@
     "e2eeWarning": "Polished text leaves your device in plaintext and is forwarded by our server to a third-party AI service. End-to-end encryption only protects cloud storage.",
     "availability": {
       "heading": "Candidate AI service recipient",
+      "recipient": "Processed by {recipient}",
       "annex": "View this provider annex",
       "reviewedDisclosure": "Reviewed provider disclosure",
       "loading": "Confirming the processing service…",
@@ -386,6 +405,11 @@
       "loading": "Checking usage…",
       "error": "Could not load usage.",
       "retry": "Retry"
+    },
+    "advanced": {
+      "heading": "Advanced options",
+      "defaultStyle": "Default style",
+      "customStyle": "Custom instruction"
     },
     "level": {
       "heading": "Context level",

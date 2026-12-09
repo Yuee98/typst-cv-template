@@ -5,6 +5,7 @@ import { Menu } from "lucide-react";
 import { useLayoutEffect, useRef, type Ref } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { WorkspaceJump } from "@/components/cv-builder/workspace-jump";
 
 import {
   AccountMenu,
@@ -29,6 +30,7 @@ export function CvToolbar({
   libraryOpen,
   onOpenLibrary,
   libraryTriggerRef,
+  documentId,
 }: {
   session: Session | null;
   cloudStatus: CloudStatus;
@@ -40,14 +42,17 @@ export function CvToolbar({
   libraryOpen: boolean;
   onOpenLibrary: () => void;
   libraryTriggerRef: Ref<HTMLButtonElement>;
+  documentId: string | null;
 }) {
   const t = useTranslations("CvToolbar");
   const headerRef = useRef<HTMLElement | null>(null);
   const controlsRef = useRef<HTMLDivElement | null>(null);
+  const leadingRef = useRef<HTMLDivElement | null>(null);
   useLayoutEffect(() => {
     const header = headerRef.current;
     const controls = controlsRef.current;
-    if (!header || !controls) return;
+    const leading = leadingRef.current;
+    if (!header || !controls || !leading) return;
     const brand = header.querySelector<HTMLElement>(".toolbar-brand");
     const logo = brand?.querySelector("img");
     const actions = header.querySelector<HTMLElement>(".toolbar-actions");
@@ -60,12 +65,12 @@ export function CvToolbar({
       if (!active) return;
       const style = getComputedStyle(header);
       const menu = header.querySelector<HTMLElement>(".library-trigger");
-      const menuWidth = menu?.getBoundingClientRect().width ?? 0;
+      const leadingWidth = leading.getBoundingClientRect().width || (menu?.getBoundingClientRect().width ?? 0);
       const textWidth = Math.max(...Array.from(brand.querySelectorAll<HTMLElement>("h1, p"), element => element.scrollWidth));
       const brandWidth = logo.getBoundingClientRect().width + parseFloat(getComputedStyle(brand).columnGap) + textWidth;
       const gap = parseFloat(style.columnGap);
       const available = header.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      const wrapped = brandWidth + actions.scrollWidth + menuWidth + gap * (menuWidth > 0 ? 2 : 1) > available;
+      const wrapped = brandWidth + actions.scrollWidth + leadingWidth + gap * (leadingWidth > 0 ? 2 : 1) > available;
       const nextWrapped = String(wrapped);
       if (header.dataset.wrapped !== nextWrapped) {
         header.dataset.wrapped = nextWrapped;
@@ -89,6 +94,7 @@ export function CvToolbar({
     observer.observe(header);
     observer.observe(brand);
     observer.observe(actions);
+    observer.observe(leading);
     void document.fonts.ready.then(scheduleMeasure);
     document.fonts.addEventListener("loadingdone", scheduleMeasure);
     return () => {
@@ -102,23 +108,26 @@ export function CvToolbar({
     <Toolbar ref={headerRef} className="cv-toolbar app-toolbar-surface">
       <ToolbarTitle />
       <div ref={controlsRef} className="cv-toolbar-controls">
-        <Button ref={libraryTriggerRef} type="button" variant="ghost" size="icon" className="library-trigger" aria-label={t("openLibrary")} title={t("openLibrary")} aria-haspopup="dialog" aria-expanded={libraryOpen} onClick={onOpenLibrary}>
-          <Menu />
-        </Button>
-      <ToolbarGroup>
-        <ThemeToggle />
-        <LocaleSwitcher />
-        <GithubMenu />
-        <AccountMenu
-          session={session}
-          cloudStatus={cloudStatus}
-          termsStatus={termsStatus}
-          supabaseConfigured={supabaseConfigured}
-          onOpenAuthModal={onOpenAuthModal}
-          onSyncCloud={onSyncCloud}
-          onSignOut={onSignOut}
-        />
-      </ToolbarGroup>
+        <div ref={leadingRef} className="order-0 flex shrink-0 items-center gap-1.5 [@media(min-width:960px)_and_(min-height:500px)]:contents">
+          <Button ref={libraryTriggerRef} type="button" variant="ghost" size="icon" className="library-trigger" aria-label={t("openLibrary")} title={t("openLibrary")} aria-haspopup="dialog" aria-expanded={libraryOpen} onClick={onOpenLibrary}>
+            <Menu />
+          </Button>
+          {documentId && <WorkspaceJump key={documentId} />}
+        </div>
+        <ToolbarGroup>
+          <ThemeToggle />
+          <LocaleSwitcher />
+          <GithubMenu />
+          <AccountMenu
+            session={session}
+            cloudStatus={cloudStatus}
+            termsStatus={termsStatus}
+            supabaseConfigured={supabaseConfigured}
+            onOpenAuthModal={onOpenAuthModal}
+            onSyncCloud={onSyncCloud}
+            onSignOut={onSignOut}
+          />
+        </ToolbarGroup>
       </div>
     </Toolbar>
   );

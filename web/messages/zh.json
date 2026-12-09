@@ -24,6 +24,8 @@
   },
   "CvToolbar": {
     "openLibrary": "打开简历库",
+    "viewPreview": "查看预览",
+    "returnToEditor": "返回编辑",
     "termsRequired": "需接受条款",
     "syncing": "同步中",
     "cloudIssue": "云端异常",
@@ -42,15 +44,29 @@
   },
   "CvBuilder": {
     "discardChanges": "放弃更改",
+    "discardDescription": "放弃「{title}」尚未保存的更改，并打开最近一次保存的版本？",
+    "discarding": "正在打开已保存版本…",
+    "cancel": "取消",
+    "close": "关闭",
     "save": "保存",
+    "saveStatus": {
+      "saving": "正在保存…",
+      "savedLocal": "已保存到本机",
+      "savedCloud": "已保存到云端",
+      "unsavedLocal": "尚未保存",
+      "unsavedCloud": "尚未保存到云端",
+      "error": "保存失败"
+    },
     "emptyState": "创建一份简历，开始编辑并实时预览。",
     "createEmpty": "创建空白简历",
     "createSample": "从示例开始"
   },
   "ExportMenu": {
     "export": "导出",
-    "exporting": "导出中",
-    "pdf": "PDF",
+    "exporting": "正在导出…",
+    "downloadPdf": "下载 PDF",
+    "generatingPdf": "正在生成 PDF…",
+    "moreFormats": "更多导出格式",
     "typstPackage": "Typst 包",
     "typstSource": "Typst 源文件",
     "dataJson": "数据 JSON"
@@ -200,6 +216,7 @@
       "waiting": "等待中",
       "loadingAssets": "加载资源",
       "compiling": "编译中",
+      "updating": "正在更新预览",
       "ready": "就绪",
       "error": "错误"
     },
@@ -207,6 +224,7 @@
   },
   "Editors": {
     "title": "编辑器",
+    "chooseSection": "栏目",
     "tabs": {
       "header": "页眉",
       "profile": "简介",
@@ -373,6 +391,7 @@
     "e2eeWarning": "润色文本将以明文离开你的设备，经我们的服务器转发至第三方 AI 服务处理。端到端加密只保护云端存储。",
     "availability": {
       "heading": "本次 AI 服务候选接收方",
+      "recipient": "由 {recipient} 处理",
       "annex": "查看该服务商附录",
       "reviewedDisclosure": "已审核的服务商披露",
       "loading": "正在确认本次处理服务…",
@@ -386,6 +405,11 @@
       "loading": "正在查询用量…",
       "error": "用量查询失败。",
       "retry": "重试"
+    },
+    "advanced": {
+      "heading": "高级选项",
+      "defaultStyle": "默认风格",
+      "customStyle": "自定义指令"
     },
     "level": {
       "heading": "上下文范围",
