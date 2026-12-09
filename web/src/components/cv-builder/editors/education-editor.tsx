@@ -2,7 +2,6 @@
 
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef } from "react";
 import { useFormContext } from "react-hook-form";
 
 import {
@@ -37,8 +36,7 @@ export function ResumeEntriesEditor({
 }) {
   const { register } = useFormContext<CvData>();
   const t = useTranslations("Editors.Education");
-  const { fields, append, remove, move } = useCvFieldArray(name);
-  const addButtonRef = useRef<HTMLButtonElement>(null);
+  const { fields, append, remove, move, addButtonRef, setItemFocusTarget, focusAfterRemoval } = useCvFieldArray(name);
 
   return (
     <div className="space-y-3">
@@ -52,7 +50,7 @@ export function ResumeEntriesEditor({
           <AccordionItem value={field.id}>
             <div className="flex items-center gap-1">
               {dragHandle}
-              <AccordionTrigger>
+              <AccordionTrigger ref={element => setItemFocusTarget(field.id, element)}>
                 <WatchedTitle name={`${name}.${index}.org`} fallback={t("fallback", { index: index + 1 })} />
               </AccordionTrigger>
               {polishSectionId && (
@@ -89,7 +87,7 @@ export function ResumeEntriesEditor({
                   <RemoveItemButton
                     label={t("remove")}
                     onRemove={() => remove(index)}
-                    focusAfterRemoveRef={addButtonRef}
+                    focusAfterRemove={() => focusAfterRemoval(index)}
                     confirmation={{
                       nameFields: [fieldPath(`${name}.${index}.org`), fieldPath(`${name}.${index}.title`)],
                       fallback: t("fallback", { index: index + 1 }),

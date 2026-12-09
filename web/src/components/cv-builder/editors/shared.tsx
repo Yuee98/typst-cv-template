@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { type FieldArrayPath, type FieldPath, useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
 import type { CvData } from "@/lib/cv/schema";
@@ -40,7 +41,23 @@ export const publicationItem = () => ({
 
 export function useCvFieldArray(name: string) {
   const { control } = useFormContext<CvData>();
-  return useFieldArray({ control, name: arrayPath(name) });
+  const array = useFieldArray({ control, name: arrayPath(name) });
+  const addButtonRef = useRef<HTMLButtonElement>(null);
+  const itemFocusTargets = useRef(new Map<string, HTMLElement>());
+
+  function setItemFocusTarget(id: string, element: HTMLElement | null) {
+    if (element) itemFocusTargets.current.set(id, element);
+    else itemFocusTargets.current.delete(id);
+  }
+
+  function focusAfterRemoval(index: number) {
+    // The handler captures the old item order, but the refs point to the surviving DOM.
+    const adjacent = array.fields[index + 1] ?? array.fields[index - 1];
+    const target = adjacent ? itemFocusTargets.current.get(adjacent.id) : addButtonRef.current;
+    target?.focus({ preventScroll: true });
+  }
+
+  return { ...array, addButtonRef, setItemFocusTarget, focusAfterRemoval };
 }
 
 export function WatchedTitle({ name, fallback }: { name: string; fallback: string }) {

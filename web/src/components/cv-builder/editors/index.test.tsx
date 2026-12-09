@@ -144,7 +144,7 @@ describe("CvEditor section headers and the AI entry flag", () => {
 });
 
 describe("CvEditor deletion confirmations", () => {
-  it("keeps a text item until inline confirmation and restores focus on cancel", () => {
+  it("keeps a text item until inline confirmation and restores focus on cancel", async () => {
     render(<Harness withPolishEntry={false} />);
     openSection("profile");
 
@@ -164,7 +164,7 @@ describe("CvEditor deletion confirmations", () => {
     fireEvent.click(removeButton());
     fireEvent.click(screen.getByRole("button", { name: messages.Editors.RemoveItem.confirm }));
     expect(screen.queryByRole("textbox", { name: "" })).toBeNull();
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: messages.Editors.TextItems.add }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: messages.Editors.TextItems.add })));
   });
 
   it("names the experience and its nested content before deleting it", async () => {
@@ -189,5 +189,19 @@ describe("CvEditor deletion confirmations", () => {
     await waitFor(() => expect(document.activeElement).toBe(
       screen.getByRole("button", { name: messages.Editors.Experience.addCompany }),
     ));
+  });
+
+  it("focuses the previous experience when deleting the last row leaves one row", async () => {
+    render(<Harness withPolishEntry={false} />);
+    openSection("experience");
+    fireEvent.click(screen.getByRole("button", { name: messages.Editors.Experience.addCompany }));
+    fireEvent.click(screen.getByRole("button", { name: "Experience 2" }));
+    fireEvent.click(screen.getByRole("button", { name: messages.Editors.Experience.removeCompany }));
+
+    const dialog = screen.getByRole("dialog", { name: messages.Editors.Experience.removeCompany });
+    fireEvent.click(within(dialog).getByRole("button", { name: messages.Editors.RemoveItem.confirm }));
+
+    expect(screen.queryByRole("button", { name: "Experience 2" })).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Example Corp" })));
   });
 });
