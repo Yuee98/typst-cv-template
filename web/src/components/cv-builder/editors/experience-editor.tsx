@@ -1,7 +1,8 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useRef } from "react";
 import { useFormContext } from "react-hook-form";
 
 import {
@@ -16,6 +17,7 @@ import { SortableAccordionList } from "@/components/ui/sortable-list";
 import type { CvData } from "@/lib/cv/schema";
 
 import { PolishEntryButton } from "../polish/polish-entry-button";
+import { RemoveItemButton } from "./remove-item-button";
 import { BulletEditor } from "./text-items-editor";
 import { companyItem, fieldPath, projectItem, useCvFieldArray, WatchedTitle } from "./shared";
 
@@ -56,6 +58,7 @@ function CompanyEditor({ companyIndex }: { companyIndex: number }) {
   const t = useTranslations("Editors.Experience");
   const base = `experience.${companyIndex}`;
   const { fields, append, remove, move } = useCvFieldArray(`${base}.projects`);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
 
   return (
     <div className="space-y-4">
@@ -100,16 +103,16 @@ function CompanyEditor({ companyIndex }: { companyIndex: number }) {
                     projectIndex={projectIndex}
                   />
                   <div className="flex justify-end border-t border-border/60 pt-2.5">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="text-foreground-muted hover:border-danger-border hover:bg-danger-soft hover:text-danger-foreground"
-                      onClick={() => remove(projectIndex)}
-                    >
-                      <Trash2 />
-                      {t("removeProject")}
-                    </Button>
+                    <RemoveItemButton
+                      label={t("removeProject")}
+                      onRemove={() => remove(projectIndex)}
+                      focusAfterRemoveRef={addButtonRef}
+                      confirmation={{
+                        nameFields: [fieldPath(`${base}.projects.${projectIndex}.detail`), fieldPath(`${base}.projects.${projectIndex}.title`)],
+                        fallback: t("projectFallback", { index: projectIndex + 1 }),
+                        impact: "withBullets",
+                      }}
+                    />
                   </div>
                 </div>
               </AccordionContent>
@@ -117,6 +120,7 @@ function CompanyEditor({ companyIndex }: { companyIndex: number }) {
           )}
         />
         <Button
+          ref={addButtonRef}
           type="button"
           variant="secondary"
           size="sm"
@@ -135,6 +139,7 @@ export function ExperienceEditor() {
   const t = useTranslations("Editors.Experience");
   const name = "experience";
   const { fields, append, remove, move } = useCvFieldArray(name);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
 
   return (
     <div className="space-y-3">
@@ -163,16 +168,16 @@ export function ExperienceEditor() {
               <div className="space-y-3">
                 <CompanyEditor companyIndex={index} />
                 <div className="flex justify-end border-t border-border/60 pt-2.5">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="text-foreground-muted hover:border-danger-border hover:bg-danger-soft hover:text-danger-foreground"
-                    onClick={() => remove(index)}
-                  >
-                    <Trash2 />
-                    {t("removeCompany")}
-                  </Button>
+                  <RemoveItemButton
+                    label={t("removeCompany")}
+                    onRemove={() => remove(index)}
+                    focusAfterRemoveRef={addButtonRef}
+                    confirmation={{
+                      nameFields: [fieldPath(`${name}.${index}.org`)],
+                      fallback: t("companyFallback", { index: index + 1 }),
+                      impact: "withProjects",
+                    }}
+                  />
                 </div>
               </div>
             </AccordionContent>
@@ -180,6 +185,7 @@ export function ExperienceEditor() {
         )}
       />
       <Button
+        ref={addButtonRef}
         type="button"
         variant="secondary"
         className="border-dashed border-border-strong/80 bg-transparent text-foreground-muted shadow-none hover:bg-surface-hover hover:text-foreground"
