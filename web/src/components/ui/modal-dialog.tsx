@@ -22,6 +22,7 @@ export function ModalDialog({
   open,
   title,
   description,
+  descriptionInBody = false,
   children,
   footer,
   onClose,
@@ -32,12 +33,14 @@ export function ModalDialog({
   bodyClassName,
   footerClassName,
   closeDisabled = false,
+  onCloseAutoFocus,
   onEscapeKeyDown,
   onPointerDownOutside,
 }: {
   open: boolean;
   title: string;
   description?: string;
+  descriptionInBody?: boolean;
   children?: ReactNode;
   footer?: ReactNode;
   onClose: () => void;
@@ -51,6 +54,7 @@ export function ModalDialog({
   footerClassName?: string;
   /** When true, the X button, Escape key and overlay clicks cannot close the dialog. */
   closeDisabled?: boolean;
+  onCloseAutoFocus?: ContentProps["onCloseAutoFocus"];
   /** Radix control points; call event.preventDefault() to veto that close path. */
   onEscapeKeyDown?: ContentProps["onEscapeKeyDown"];
   onPointerDownOutside?: ContentProps["onPointerDownOutside"];
@@ -58,7 +62,13 @@ export function ModalDialog({
   const triggerRef = useRef<HTMLElement | null>(null);
 
   const descriptionAriaProps = description ? {} : { "aria-describedby": undefined };
-  const hasBody = children !== undefined && children !== null && children !== false;
+  const descriptionContent = description ? (
+    <Description className={cn("text-sm leading-5 text-foreground-muted", !descriptionInBody && "mt-1.5")}>
+      {description}
+    </Description>
+  ) : null;
+  const hasBodyDescription = descriptionInBody && descriptionContent !== null;
+  const hasBody = hasBodyDescription || (children !== undefined && children !== null && children !== false);
 
   return (
     <Root open={open} onOpenChange={(nextOpen) => { if (!nextOpen && !closeDisabled) onClose(); }}>
@@ -74,6 +84,8 @@ export function ModalDialog({
             }
           }}
           onCloseAutoFocus={(event) => {
+            onCloseAutoFocus?.(event);
+            if (event.defaultPrevented) return;
             const target = restoreFocusRef?.current ?? triggerRef.current;
             if (target?.isConnected) {
               event.preventDefault();
@@ -93,11 +105,7 @@ export function ModalDialog({
               <Title className="text-base font-semibold leading-6 text-foreground">
                 {title}
               </Title>
-              {description && (
-                <Description className="mt-1.5 text-sm leading-5 text-foreground-muted">
-                  {description}
-                </Description>
-              )}
+              {!descriptionInBody && descriptionContent}
             </div>
             <Close asChild>
               <Button type="button" variant="ghost" size="icon" className="-mr-1.5 -mt-1" aria-label={closeLabel} disabled={closeDisabled}>
@@ -106,7 +114,10 @@ export function ModalDialog({
             </Close>
           </div>
           {hasBody && (
-            <div className={cn("min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-3", bodyClassName)}>{children}</div>
+            <div className={cn("min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-3", bodyClassName)} tabIndex={hasBodyDescription ? 0 : undefined}>
+              {hasBodyDescription && descriptionContent}
+              {children}
+            </div>
           )}
           {footer && (
             <div className={cn("flex shrink-0 items-center justify-end gap-2 px-5 pt-3 pb-5", footerClassName)}>

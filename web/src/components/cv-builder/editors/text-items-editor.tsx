@@ -2,7 +2,6 @@
 
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef } from "react";
 import { useFormContext } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -30,8 +29,7 @@ export function TextItemsEditor({
 }) {
   const { register } = useFormContext<CvData>();
   const t = useTranslations("Editors");
-  const { fields, append, remove, move } = useCvFieldArray(name);
-  const addButtonRef = useRef<HTMLButtonElement>(null);
+  const { fields, append, remove, move, addButtonRef, setItemFocusTarget, focusAfterRemoval } = useCvFieldArray(name);
 
   return (
     <div className="space-y-3">
@@ -41,11 +39,11 @@ export function TextItemsEditor({
         onMove={move}
         className="space-y-3"
         handleLabel={t("TextItems.reorder")}
-        renderItem={({ index, dragHandle }) => (
+        renderItem={({ item: field, index, dragHandle }) => (
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-1">
               {dragHandle}
-              <span className="text-xs font-medium text-foreground-muted">
+              <span ref={element => setItemFocusTarget(field.id, element)} tabIndex={-1} className="text-xs font-medium text-foreground-muted">
                 {t("TextItems.itemLabel", { index: index + 1 })}
               </span>
               <div className="ml-auto flex items-center gap-1">
@@ -62,7 +60,7 @@ export function TextItemsEditor({
                 <RemoveItemButton
                   label={t("TextItems.removeAria")}
                   onRemove={() => remove(index)}
-                  focusAfterRemoveRef={addButtonRef}
+                  focusAfterRemove={() => focusAfterRemoval(index)}
                   iconOnly
                 />
               </div>

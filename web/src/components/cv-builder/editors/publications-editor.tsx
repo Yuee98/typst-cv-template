@@ -2,7 +2,6 @@
 
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef } from "react";
 import { useFormContext } from "react-hook-form";
 
 import {
@@ -22,8 +21,7 @@ import { fieldPath, publicationItem, useCvFieldArray, WatchedTitle } from "./sha
 export function PublicationsEditor({ name }: { name: string }) {
   const { register } = useFormContext<CvData>();
   const t = useTranslations("Editors.Publications");
-  const { fields, append, remove, move } = useCvFieldArray(name);
-  const addButtonRef = useRef<HTMLButtonElement>(null);
+  const { fields, append, remove, move, addButtonRef, setItemFocusTarget, focusAfterRemoval } = useCvFieldArray(name);
 
   return (
     <div className="space-y-3">
@@ -37,7 +35,7 @@ export function PublicationsEditor({ name }: { name: string }) {
           <AccordionItem value={field.id}>
             <div className="flex items-center gap-1">
               {dragHandle}
-              <AccordionTrigger>
+              <AccordionTrigger ref={element => setItemFocusTarget(field.id, element)}>
                 <WatchedTitle
                   name={`${name}.${index}.title`}
                   fallback={t("fallback", { index: index + 1 })}
@@ -76,7 +74,7 @@ export function PublicationsEditor({ name }: { name: string }) {
                   <RemoveItemButton
                     label={t("remove")}
                     onRemove={() => remove(index)}
-                    focusAfterRemoveRef={addButtonRef}
+                    focusAfterRemove={() => focusAfterRemoval(index)}
                   />
                 </div>
               </div>

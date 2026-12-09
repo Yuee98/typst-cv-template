@@ -654,6 +654,51 @@ test.describe("responsive local workspace", () => {
     await noHorizontalOverflow(page);
   });
 
+  test("confirming inline deletion keeps the editor near the removed row", async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await boot(page);
+    await profileTab(page).click();
+    await page.getByRole("button", { name: "Remove item", exact: true }).first().click();
+
+    const editor = page.locator(".editor-scroll");
+    const scrollTop = await editor.evaluate(element => element.scrollTop);
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+
+    await expect(page.getByText("Item 1", { exact: true })).toBeFocused();
+    await expect(page.locator('textarea[name="profile.0.body"]')).toHaveValue(/^Item 2\./);
+    await expect.poll(() => editor.evaluate(element => element.scrollTop)).toBe(scrollTop);
+  });
+
+  test("a long project deletion description scrolls while the title and actions stay visible", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await boot(page);
+    await page.getByRole("tab", { name: /^Experience\./ }).click();
+    await page.getByRole("button", { name: "Add experience", exact: true }).click();
+    await page.getByRole("button", { name: "Experience 1", exact: true }).click();
+    await page.getByRole("button", { name: "Project 1", exact: true }).click();
+    const longName = "Cross-platform distributed infrastructure observability and data streaming ".repeat(12).trim();
+    await page.getByRole("textbox", { name: "Detail", exact: true }).fill(longName);
+    const remove = page.getByRole("button", { name: "Remove project", exact: true });
+    await remove.click();
+
+    const dialog = page.getByRole("dialog", { name: "Remove project", exact: true });
+    const cancel = dialog.getByRole("button", { name: "Cancel", exact: true });
+    const close = dialog.getByRole("button", { name: "Close", exact: true });
+    const description = `Delete “${longName}” and all its bullet points?`;
+    const scroller = dialog.getByText(description, { exact: true }).locator("..");
+    await expect(dialog).toHaveAccessibleDescription(description);
+    await expect(cancel).toBeFocused();
+    await expect(close).toBeInViewport();
+    await cancel.press("Shift+Tab");
+    await expect(scroller).toBeFocused();
+    await scroller.press("End");
+    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+    await expect(close).toBeInViewport();
+    await expect(dialog.getByRole("button", { name: "Delete", exact: true })).toBeInViewport();
+    await close.click();
+    await expect(remove).toBeFocused();
+  });
+
   test.describe("touch workspace", () => {
     test.use({ hasTouch: true });
     test("960x960 coarse pointer retains readable input text in bounded panes", async ({ page }) => {

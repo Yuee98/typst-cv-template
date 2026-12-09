@@ -2,7 +2,6 @@
 
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef } from "react";
 import { useFormContext } from "react-hook-form";
 
 import {
@@ -57,8 +56,7 @@ function CompanyEditor({ companyIndex }: { companyIndex: number }) {
   const { register } = useFormContext<CvData>();
   const t = useTranslations("Editors.Experience");
   const base = `experience.${companyIndex}`;
-  const { fields, append, remove, move } = useCvFieldArray(`${base}.projects`);
-  const addButtonRef = useRef<HTMLButtonElement>(null);
+  const { fields, append, remove, move, addButtonRef, setItemFocusTarget, focusAfterRemoval } = useCvFieldArray(`${base}.projects`);
 
   return (
     <div className="space-y-4">
@@ -82,7 +80,7 @@ function CompanyEditor({ companyIndex }: { companyIndex: number }) {
             <AccordionItem value={field.id}>
               <div className="flex items-center gap-1">
                 {dragHandle}
-                <AccordionTrigger>
+                <AccordionTrigger ref={element => setItemFocusTarget(field.id, element)}>
                   <WatchedTitle
                     name={`${base}.projects.${projectIndex}.detail`}
                     fallback={t("projectFallback", { index: projectIndex + 1 })}
@@ -106,7 +104,7 @@ function CompanyEditor({ companyIndex }: { companyIndex: number }) {
                     <RemoveItemButton
                       label={t("removeProject")}
                       onRemove={() => remove(projectIndex)}
-                      focusAfterRemoveRef={addButtonRef}
+                      focusAfterRemove={() => focusAfterRemoval(projectIndex)}
                       confirmation={{
                         nameFields: [fieldPath(`${base}.projects.${projectIndex}.detail`), fieldPath(`${base}.projects.${projectIndex}.title`)],
                         fallback: t("projectFallback", { index: projectIndex + 1 }),
@@ -138,8 +136,7 @@ function CompanyEditor({ companyIndex }: { companyIndex: number }) {
 export function ExperienceEditor() {
   const t = useTranslations("Editors.Experience");
   const name = "experience";
-  const { fields, append, remove, move } = useCvFieldArray(name);
-  const addButtonRef = useRef<HTMLButtonElement>(null);
+  const { fields, append, remove, move, addButtonRef, setItemFocusTarget, focusAfterRemoval } = useCvFieldArray(name);
 
   return (
     <div className="space-y-3">
@@ -153,7 +150,7 @@ export function ExperienceEditor() {
           <AccordionItem value={field.id}>
             <div className="flex items-center gap-1">
               {dragHandle}
-              <AccordionTrigger>
+              <AccordionTrigger ref={element => setItemFocusTarget(field.id, element)}>
                 <WatchedTitle name={`${name}.${index}.org`} fallback={t("companyFallback", { index: index + 1 })} />
               </AccordionTrigger>
               <PolishEntryButton
@@ -171,7 +168,7 @@ export function ExperienceEditor() {
                   <RemoveItemButton
                     label={t("removeCompany")}
                     onRemove={() => remove(index)}
-                    focusAfterRemoveRef={addButtonRef}
+                    focusAfterRemove={() => focusAfterRemoval(index)}
                     confirmation={{
                       nameFields: [fieldPath(`${name}.${index}.org`)],
                       fallback: t("companyFallback", { index: index + 1 }),

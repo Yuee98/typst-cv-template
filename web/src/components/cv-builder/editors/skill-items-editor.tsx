@@ -2,7 +2,6 @@
 
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef } from "react";
 import { useFormContext } from "react-hook-form";
 
 import {
@@ -38,8 +37,7 @@ export function SkillItemsEditor({
 }) {
   const { register } = useFormContext<CvData>();
   const t = useTranslations("Editors.Skills");
-  const { fields, append, remove, move } = useCvFieldArray(name);
-  const addButtonRef = useRef<HTMLButtonElement>(null);
+  const { fields, append, remove, move, addButtonRef, setItemFocusTarget, focusAfterRemoval } = useCvFieldArray(name);
 
   return (
     <div className="space-y-3">
@@ -53,7 +51,7 @@ export function SkillItemsEditor({
           <AccordionItem value={field.id}>
             <div className="flex items-center gap-1">
               {dragHandle}
-              <AccordionTrigger>
+              <AccordionTrigger ref={element => setItemFocusTarget(field.id, element)}>
                 <WatchedTitle name={`${name}.${index}.label`} fallback={t("fallback", { index: index + 1 })} />
               </AccordionTrigger>
               {polish && (
@@ -79,7 +77,7 @@ export function SkillItemsEditor({
                   <RemoveItemButton
                     label={t("remove")}
                     onRemove={() => remove(index)}
-                    focusAfterRemoveRef={addButtonRef}
+                    focusAfterRemove={() => focusAfterRemoval(index)}
                   />
                 </div>
               </div>

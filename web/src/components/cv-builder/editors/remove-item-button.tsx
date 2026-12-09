@@ -2,7 +2,7 @@
 
 import { Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState, type RefObject } from "react";
+import { useRef, useState } from "react";
 import { useFormContext, type FieldPath } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -16,13 +16,13 @@ function focusCancel(button: HTMLButtonElement | null) {
 export function RemoveItemButton({
   label,
   onRemove,
-  focusAfterRemoveRef,
+  focusAfterRemove,
   iconOnly = false,
   confirmation,
 }: {
   label: string;
   onRemove: () => void;
-  focusAfterRemoveRef: RefObject<HTMLButtonElement | null>;
+  focusAfterRemove: () => void;
   iconOnly?: boolean;
   confirmation?: {
     nameFields: FieldPath<CvData>[];
@@ -36,6 +36,7 @@ export function RemoveItemButton({
   const [itemName, setItemName] = useState<string | null>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const modalRestoreFocusRef = useRef<HTMLElement | null>(null);
+  const removed = useRef(false);
   const restoreInlineFocus = useRef(false);
 
   function cancelInline() {
@@ -62,8 +63,8 @@ export function RemoveItemButton({
           variant="destructive"
           size="sm"
           onClick={() => {
-            focusAfterRemoveRef.current?.focus();
             onRemove();
+            requestAnimationFrame(focusAfterRemove);
           }}
         >
           {t("confirm")}
@@ -117,11 +118,18 @@ export function RemoveItemButton({
           open={itemName !== null}
           title={label}
           description={itemName !== null ? t(confirmation.impact, { name: itemName }) : undefined}
-          className="wrap-anywhere"
+          descriptionInBody
+          bodyClassName="wrap-anywhere"
           closeLabel={t("close")}
           initialFocusRef={cancelRef}
           restoreFocusRef={modalRestoreFocusRef}
           onClose={() => setItemName(null)}
+          onCloseAutoFocus={event => {
+            if (removed.current) {
+              event.preventDefault();
+              focusAfterRemove();
+            }
+          }}
           footer={(
             <>
               <Button ref={cancelRef} type="button" variant="secondary" onClick={() => setItemName(null)}>
@@ -131,7 +139,7 @@ export function RemoveItemButton({
                 type="button"
                 variant="destructive"
                 onClick={() => {
-                  modalRestoreFocusRef.current = focusAfterRemoveRef.current;
+                  removed.current = true;
                   onRemove();
                 }}
               >
