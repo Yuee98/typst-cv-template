@@ -1,7 +1,8 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useRef } from "react";
 import { useFormContext } from "react-hook-form";
 
 import {
@@ -15,12 +16,14 @@ import { Input } from "@/components/ui/input";
 import { SortableAccordionList } from "@/components/ui/sortable-list";
 import type { CvData } from "@/lib/cv/schema";
 
+import { RemoveItemButton } from "./remove-item-button";
 import { fieldPath, publicationItem, useCvFieldArray, WatchedTitle } from "./shared";
 
 export function PublicationsEditor({ name }: { name: string }) {
   const { register } = useFormContext<CvData>();
   const t = useTranslations("Editors.Publications");
   const { fields, append, remove, move } = useCvFieldArray(name);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
 
   return (
     <div className="space-y-3">
@@ -70,16 +73,11 @@ export function PublicationsEditor({ name }: { name: string }) {
                   />
                 </Field>
                 <div className="flex justify-end border-t border-border/60 pt-2.5">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="text-foreground-muted hover:border-danger-border hover:bg-danger-soft hover:text-danger-foreground"
-                    onClick={() => remove(index)}
-                  >
-                    <Trash2 />
-                    {t("remove")}
-                  </Button>
+                  <RemoveItemButton
+                    label={t("remove")}
+                    onRemove={() => remove(index)}
+                    focusAfterRemoveRef={addButtonRef}
+                  />
                 </div>
               </div>
             </AccordionContent>
@@ -87,6 +85,7 @@ export function PublicationsEditor({ name }: { name: string }) {
         )}
       />
       <Button
+        ref={addButtonRef}
         type="button"
         variant="secondary"
         className="border-dashed border-border-strong/80 bg-transparent text-foreground-muted shadow-none hover:bg-surface-hover hover:text-foreground"

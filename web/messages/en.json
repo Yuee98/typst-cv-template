@@ -238,6 +238,13 @@
       "show": "Show",
       "startOnNewPage": "Start on new page"
     },
+    "RemoveItem": {
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "close": "Close",
+      "withBullets": "Delete “{name}” and all its bullet points?",
+      "withProjects": "Delete “{name}” and all its projects and bullet points?"
+    },
     "Publications": {
       "selfNameLabel": "Author name in publications",
       "selfNamePlaceholder": "e.g. Ming Chen, Chen M",

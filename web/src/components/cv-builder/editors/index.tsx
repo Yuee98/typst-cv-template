@@ -39,9 +39,6 @@ type EditorTabId = "header" | "settings" | CvSectionId;
 
 export function CvEditor({ actions }: { actions?: ReactNode }) {
   const t = useTranslations("Editors");
-  // Feature-off builds must be layout-neutral: the actions prop itself is
-  // omitted (not a truthy element that renders null), so SectionHeader keeps
-  // its original column structure and no empty action slot appears.
   const polishUiEnabled = isAiPolishUiEnabled();
   const sectionTabs = buildSectionTabs(t, polishUiEnabled);
   const sectionTabById = new Map(sectionTabs.map((tab) => [tab.id, tab]));
@@ -128,7 +125,7 @@ export function CvEditor({ actions }: { actions?: ReactNode }) {
           <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-border" />
           <TabsTrigger value="settings">{t("tabs.settings")}</TabsTrigger>
         </TabsList>
-        <div className="editor-scroll min-h-0 flex-1 overflow-auto">
+        <div className="editor-scroll min-h-0 flex-1 overflow-auto [scrollbar-gutter:stable]">
           <TabsContent value="header">
             <HeaderEditor />
           </TabsContent>

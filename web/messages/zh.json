@@ -238,6 +238,13 @@
       "show": "显示",
       "startOnNewPage": "另起新页"
     },
+    "RemoveItem": {
+      "cancel": "取消",
+      "confirm": "删除",
+      "close": "关闭",
+      "withBullets": "删除「{name}」及其中的所有要点？",
+      "withProjects": "删除「{name}」及其中的所有项目和要点？"
+    },
     "Publications": {
       "selfNameLabel": "发表成果中的作者名",
       "selfNamePlaceholder": "例如：Ming Chen、Chen M",

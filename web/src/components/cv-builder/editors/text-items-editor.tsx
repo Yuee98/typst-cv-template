@@ -1,7 +1,8 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useRef } from "react";
 import { useFormContext } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import type { CvData } from "@/lib/cv/schema";
 
 import { polishItemId, type PolishItemScopeBase } from "../polish/polish-entry";
 import { PolishItemEntryButton } from "../polish/polish-entry-button";
+import { RemoveItemButton } from "./remove-item-button";
 import { fieldPath, textItem, useCvFieldArray } from "./shared";
 
 export function TextItemsEditor({
@@ -29,6 +31,7 @@ export function TextItemsEditor({
   const { register } = useFormContext<CvData>();
   const t = useTranslations("Editors");
   const { fields, append, remove, move } = useCvFieldArray(name);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
 
   return (
     <div className="space-y-3">
@@ -40,7 +43,7 @@ export function TextItemsEditor({
         handleLabel={t("TextItems.reorder")}
         renderItem={({ index, dragHandle }) => (
           <div className="space-y-1.5">
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               {dragHandle}
               <span className="text-xs font-medium text-foreground-muted">
                 {t("TextItems.itemLabel", { index: index + 1 })}
@@ -56,16 +59,12 @@ export function TextItemsEditor({
                     }}
                   />
                 )}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="text-foreground-subtle hover:bg-danger-soft hover:text-danger-foreground"
-                  aria-label={t("TextItems.removeAria")}
-                  onClick={() => remove(index)}
-                >
-                  <Trash2 />
-                </Button>
+                <RemoveItemButton
+                  label={t("TextItems.removeAria")}
+                  onRemove={() => remove(index)}
+                  focusAfterRemoveRef={addButtonRef}
+                  iconOnly
+                />
               </div>
             </div>
             <Textarea {...register(fieldPath(`${name}.${index}.body`))} />
@@ -73,6 +72,7 @@ export function TextItemsEditor({
         )}
       />
       <Button
+        ref={addButtonRef}
         type="button"
         variant="secondary"
         size="sm"
