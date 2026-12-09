@@ -194,6 +194,8 @@
   "PreviewPane": {
     "pagePosition": "Page {page} of {total}",
     "title": "Preview",
+    "expandPreview": "Expand preview",
+    "restoreLayout": "Restore layout",
     "status": {
       "waiting": "Waiting",
       "loadingAssets": "Loading assets",

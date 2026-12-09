@@ -21,13 +21,15 @@ export function Workspace({
   library,
   editor,
   preview,
+  previewExpanded = false,
 }: {
   library?: ReactNode;
   editor: ReactNode;
   preview: ReactNode;
+  previewExpanded?: boolean;
 }) {
   return (
-    <div className="workspace flex min-w-0 gap-4">
+    <div className="workspace flex min-w-0 gap-4" data-preview-expanded={previewExpanded}>
       {library}
       <div className="workspace-panes flex min-w-0 flex-1 flex-wrap gap-4">
         <div id="cv-editor" tabIndex={-1} className="editor-column min-w-0 outline-none">{editor}</div>

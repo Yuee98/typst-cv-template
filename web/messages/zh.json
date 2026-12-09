@@ -194,6 +194,8 @@
   "PreviewPane": {
     "pagePosition": "第 {page} 页，共 {total} 页",
     "title": "预览",
+    "expandPreview": "放大预览",
+    "restoreLayout": "恢复布局",
     "status": {
       "waiting": "等待中",
       "loadingAssets": "加载资源",

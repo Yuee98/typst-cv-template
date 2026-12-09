@@ -42,6 +42,7 @@ export function CvBuilder() {
   const t = useTranslations("CvBuilder");
   const tLibrary = useTranslations("CvLibrary");
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const [previewExpanded, setPreviewExpanded] = useState(false);
   const libraryTriggerRef = useRef<HTMLButtonElement | null>(null);
   const deleteRestoreFocusRef = useRef<HTMLElement | null>(null);
   const h = useCvBuilder();
@@ -55,7 +56,7 @@ export function CvBuilder() {
             <Button type="button" variant="ghost" size="icon" aria-label={tLibrary("dismiss")} onClick={() => h.setLibraryError(null)}><X /></Button>
           </div>
         </div>}
-        <Workspace library={<ResponsiveLibrary open={libraryOpen} onOpenChange={setLibraryOpen} triggerRef={libraryTriggerRef} title={tLibrary("title")}>
+        <Workspace previewExpanded={Boolean(h.activeDocumentId) && previewExpanded} library={<ResponsiveLibrary open={libraryOpen} onOpenChange={setLibraryOpen} triggerRef={libraryTriggerRef} title={tLibrary("title")}>
           {docked => <CvLibrarySidebar documents={h.documents} activeDocumentId={h.activeDocumentId} collapsed={docked ? h.libraryCollapsed : false} inDrawer={!docked} cloudActionsEnabled={h.cloudActionsEnabled} error={libraryOpen ? h.libraryError : null} onToggleCollapsed={docked ? h.toggleLibraryCollapsed : () => setLibraryOpen(false)} onCreateEmpty={() => { setLibraryOpen(false); void h.createEmptyDocument(); }} onCreateSample={() => { setLibraryOpen(false); void h.createSampleDocument(); }} onImportFile={file => { setLibraryOpen(false); void h.importJson(file); }} onSelect={id => { setLibraryOpen(false); void h.selectDocument(id); }} onRename={id => void h.openRenameDialog(id)} onDuplicate={id => void h.openDuplicateDialog(id)} onReorder={h.reorderDocuments} onDelete={id => void h.openDeleteDialog(id)} onMoveToCloud={id => void h.moveToCloud(id)} onEnableEncryption={id => void h.openEnableEncryptionModal(id)} onDismissError={() => h.setLibraryError(null)} restoreFocusRef={deleteRestoreFocusRef} />}
         </ResponsiveLibrary>} editor={h.activeDocumentId ? <CvEditor actions={h.activeDocument?.storageKind !== "local" && <div className="flex items-center gap-1">
                       {h.isDirty && <Button type="button" variant="ghost" size="icon" onClick={() => void h.discardChanges()} title={t("discardChanges")}>
@@ -82,7 +83,19 @@ export function CvBuilder() {
                     </Button>
                   </div>
                 </div>
-              </div>} preview={<PreviewPane svg={h.activeDocumentId ? h.svg : null} status={h.activeDocumentId ? h.status : "idle"} percent={h.activeDocumentId ? h.percent : null} error={h.activeDocumentId ? h.previewError : null} actions={<ExportMenu disabled={!h.exportReady} exportingFormat={h.exportingFormat} onDownloadPdf={() => void h.downloadPdf()} onExportTypstPackage={() => void h.exportTypstPackage()} onExportTypstSource={() => void h.exportTypstSource()} onExportJson={() => void h.exportDocument()} />} />} />
+              </div>} preview={
+          <PreviewPane
+            svg={h.activeDocumentId ? h.svg : null}
+            status={h.activeDocumentId ? h.status : "idle"}
+            percent={h.activeDocumentId ? h.percent : null}
+            error={h.activeDocumentId ? h.previewError : null}
+            layout={h.activeDocumentId ? {
+              expanded: previewExpanded,
+              onToggle: () => setPreviewExpanded(expanded => !expanded),
+            } : undefined}
+            actions={<ExportMenu disabled={!h.exportReady} exportingFormat={h.exportingFormat} onDownloadPdf={() => void h.downloadPdf()} onExportTypstPackage={() => void h.exportTypstPackage()} onExportTypstSource={() => void h.exportTypstSource()} onExportJson={() => void h.exportDocument()} />}
+          />
+        } />
         <AuthModal open={!!h.authModal.mode} mode={h.authModal.mode ?? "signIn"} email={h.authModal.email} password={h.authModal.password} error={h.authModal.error} successMessage={h.authModal.successMessage} termsAccepted={h.authModal.termsAccepted} onEmailChange={h.authModal.setEmail} onPasswordChange={h.authModal.setPassword} onTermsAcceptedChange={h.authModal.setTermsAccepted} onSignIn={() => void h.signIn()} onSignUp={() => void h.signUp()} onGithubSignIn={() => void h.signInWithGithub()} onClose={h.authModal.closeModal} />
         <EncryptionModal open={!!h.encryptionModal.modalState} mode={h.encryptionModal.modalState?.mode ?? "unlock"} password={h.encryptionModal.password} error={h.encryptionModal.error} trustDevice={h.encryptionModal.trustDevice} confirming={h.encryptionModal.confirming} onPasswordChange={h.encryptionModal.setPassword} onTrustDeviceChange={h.encryptionModal.setTrustDevice} onSetError={h.encryptionModal.setError} onSetConfirming={h.encryptionModal.setConfirming} onSubmit={() => void h.encryptionModal.submit(h.handleEncryptionSubmit)} onClose={h.encryptionModal.closeModal} />
         <ImportExportErrorModal open={!!h.importExportError} error={h.importExportError ?? ""} onClose={() => h.setImportExportError(null)} />

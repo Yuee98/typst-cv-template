@@ -606,6 +606,54 @@ test.describe("responsive local workspace", () => {
     expect(await page.evaluate(key => localStorage.getItem(key), collapsedKey)).toBe("false");
   });
 
+  test("preview expansion preserves the editor in both side-by-side layouts", async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 960 });
+    await boot(page);
+    await profileTab(page).click();
+    const last = page.locator('textarea[name="profile.11.body"]');
+    await last.fill("This edit survives preview expansion.");
+
+    const editor = page.locator(".editor-column");
+    const editorScroll = editor.locator(".editor-scroll");
+    const library = page.locator(".library-column");
+    const previewPage = page.locator(".typst-page-shell").first();
+    const expand = page.getByRole("button", { name: "Expand preview", exact: true });
+    const restore = page.getByRole("button", { name: "Restore layout", exact: true });
+    const pageWidth = () => previewPage.evaluate(element => element.getBoundingClientRect().width);
+
+    for (const width of [1536, 1024]) {
+      await page.setViewportSize({ width, height: 960 });
+      const originalWidth = await pageWidth();
+      const scrollTop = await editorScroll.evaluate(element => {
+        element.scrollTop = 240;
+        return element.scrollTop;
+      });
+      expect(scrollTop).toBeGreaterThan(0);
+
+      await expand.click();
+      await expect(editor).toBeHidden();
+      await expect(library).toBeHidden();
+      await expect(page.locator(".cv-toolbar")).toBeVisible();
+      await expect.poll(pageWidth).toBeGreaterThan(originalWidth);
+      await expect(page.locator(".preview-pane")).toHaveCount(1);
+      await expect(restore).toBeFocused();
+
+      await restore.press("Enter");
+      await expect(editor).toBeVisible();
+      if (width === 1536) await expect(library).toBeVisible();
+      await expect(profileTab(page)).toHaveAttribute("aria-selected", "true");
+      await expect(last).toHaveValue("This edit survives preview expansion.");
+      await expect.poll(() => editorScroll.evaluate(element => element.scrollTop)).toBe(scrollTop);
+    }
+
+    await expand.click();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator(".preview-layout-toggle")).toBeHidden();
+    await expect(editor).toBeVisible();
+    await expect(previewPage).toBeVisible();
+    await noHorizontalOverflow(page);
+  });
+
   test.describe("touch workspace", () => {
     test.use({ hasTouch: true });
     test("960x960 coarse pointer retains readable input text in bounded panes", async ({ page }) => {
