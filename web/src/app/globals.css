@@ -516,6 +516,17 @@ body:has(.cv-app-shell) {
     min-height: 0;
   }
 
+  @media screen {
+    .preview-layout-toggle {
+      display: inline-flex;
+    }
+
+    .workspace[data-preview-expanded="true"] > .library-column,
+    .workspace[data-preview-expanded="true"] .editor-column {
+      display: none;
+    }
+  }
+
   .cv-toolbar {
     position: relative;
     top: auto;

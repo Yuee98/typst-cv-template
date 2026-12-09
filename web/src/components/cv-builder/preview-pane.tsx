@@ -2,9 +2,10 @@
 
 import type { ReactNode } from "react";
 import { useMemo } from "react";
-import { AlertTriangle, CheckCircle2, Clock, Loader2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock, Loader2, Maximize2, Minimize2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { cn } from "@/lib/utils";
 import type { LoadStage } from "@/lib/typst/render";
@@ -62,14 +63,17 @@ export function PreviewPane({
   percent,
   error,
   actions,
+  layout,
 }: {
   svg: string | null;
   status: PreviewStatus;
   percent: number | null;
   error: string | null;
   actions?: ReactNode;
+  layout?: { expanded: boolean; onToggle: () => void };
 }) {
   const t = useTranslations("PreviewPane");
+  const toggleLabel = t(layout?.expanded ? "restoreLayout" : "expandPreview");
   const statusLabels: Record<LoadStage, string> = {
     idle: t("status.waiting"),
     "loading-assets": t("status.loadingAssets"),
@@ -86,6 +90,19 @@ export function PreviewPane({
         <div className="preview-actions flex min-w-0 flex-wrap items-center justify-end gap-2">
           <StatusBadge status={status} label={statusLabels[status]} percent={percent} />
           {actions}
+          {layout && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="preview-layout-toggle hidden"
+              aria-label={toggleLabel}
+              title={toggleLabel}
+              onClick={layout.onToggle}
+            >
+              {layout.expanded ? <Minimize2 /> : <Maximize2 />}
+            </Button>
+          )}
         </div>
       }
       className="preview-pane flex h-full flex-col overflow-hidden"
