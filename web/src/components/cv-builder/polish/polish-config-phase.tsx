@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle, ChevronDown, Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,7 +28,7 @@ export function PolishConfigPhase({
     scopeFailure
   } = flow;
   const disclosure = state.snapshot?.disclosure ?? null;
-  return <div className="space-y-4">
+  return <div className="space-y-3">
       {!flow.signedIn && <div className="rounded-md border border-border bg-surface-hover px-3 py-2 text-sm text-foreground-muted">
           {t("signInRequired")}
         </div>}
@@ -49,18 +49,17 @@ export function PolishConfigPhase({
 
       {/* Fixed privacy reminder; the E2EE variant gets warning-level styling
           (roadmap 信息区与提醒文案, Invariant 10). */}
-      <div className="rounded-md border border-border bg-surface-hover px-3 py-2 text-xs leading-5 text-foreground-muted">
+      <p className="text-xs leading-5 text-foreground-muted">
         {t("privacyReminder")}
-      </div>
+      </p>
       {flow.encrypted && <div className="flex items-start gap-2 rounded-md border border-warning-border bg-warning-soft px-3 py-2 text-sm leading-5 text-warning-foreground">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <p>{t("e2eeWarning")}</p>
         </div>}
 
-      <QuotaLine flow={flow} />
-      <LevelSelector flow={flow} />
-      <StyleSelector flow={flow} />
       <TermsRow flow={flow} />
+      <QuotaLine flow={flow} />
+      <AdvancedOptions flow={flow} />
     </div>;
 }
 function AvailabilityDisclosure({
@@ -86,12 +85,14 @@ function AvailabilityDisclosure({
   const candidate = flow.availabilityCandidate;
   if (status === "error" || !candidate) return <div role="status" className="flex items-center justify-between gap-2 rounded-md border border-danger-border bg-danger-soft px-3 py-2 text-sm text-danger-foreground"><span>{t("availability.error")}</span><Button type="button" variant="ghost" size="sm" onClick={flow.availabilityRetry}>{t("availability.retry")}</Button></div>;
   const selected = candidate.configurations.find(option => option.configId === candidate.selectedConfigId);
+  const recipient = selected?.legalDisplay.provider.recipient_name;
   return <div className="space-y-2 rounded-lg border border-accent-border bg-accent-soft px-3 py-2.5 text-sm">
     <label className="block text-xs font-medium text-foreground-muted" htmlFor="polish-provider-choice">{zh ? "选择 AI 服务" : "Choose AI service"}</label>
     <select id="polish-provider-choice" className="h-9 w-full cursor-pointer rounded-md border border-border bg-surface px-3 text-sm text-foreground shadow-2xs outline-none transition-colors hover:border-border-strong focus:border-border-strong focus:ring-2 focus:ring-ring/25 dark:border-white/[0.08] dark:bg-[#09090c] dark:hover:border-white/[0.15]" value={candidate.selectedConfigId ?? ""} onChange={event => flow.selectConfiguration(event.target.value)}>
       <option value="" disabled>{zh ? "请选择一个可用选项" : "Select an available option"}</option>
       {candidate.configurations.map(option => <option key={option.configId} value={option.configId} disabled={option.status === "UNAVAILABLE"}>{option.displayName}{option.status === "UNAVAILABLE" ? zh ? "（暂不可用）" : " (unavailable)" : ""}</option>)}
     </select>
+    {recipient && <p className="text-xs font-medium text-foreground">{t("availability.recipient", { recipient })}</p>}
     {!selected && <p role="status" className="text-xs text-warning-foreground">{zh ? "原选项已失效，请重新选择并确认。" : "Your previous option is unavailable. Select an option and confirm again."}</p>}
   </div>;
 }
@@ -191,6 +192,33 @@ function QuotaLine({
     })}
     </div>;
 }
+
+function AdvancedOptions({ flow }: { flow: PolishFlow }) {
+  const t = useTranslations("PolishDialog");
+  const { level, stylePreset, styleInstruction } = flow.state.params;
+  const styleLabels = [
+    stylePreset && t(`style.presets.${stylePreset}`),
+    styleInstruction && t("advanced.customStyle"),
+  ].filter(Boolean);
+  const summary = [t(`level.l${level}`), ...(styleLabels.length ? styleLabels : [t("advanced.defaultStyle")])].join(" · ");
+
+  return (
+    <details className="group/advanced rounded-lg border border-border">
+      <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-medium text-foreground">{t("advanced.heading")}</span>
+          <span className="mt-0.5 block text-xs leading-5 text-foreground-muted">{summary}</span>
+        </span>
+        <ChevronDown aria-hidden className="size-4 shrink-0 text-foreground-subtle transition-transform group-open/advanced:rotate-180 motion-reduce:transition-none" />
+      </summary>
+      <div className="space-y-4 border-t border-border px-3 py-3">
+        <LevelSelector flow={flow} />
+        <StyleSelector flow={flow} />
+      </div>
+    </details>
+  );
+}
+
 function LevelSelector({
   flow
 }: {

@@ -46,11 +46,11 @@ export function AccordionTrigger({
   ref?: React.Ref<React.ComponentRef<typeof AccordionPrimitive.Trigger>>;
 }) {
   return (
-    <AccordionPrimitive.Header className="flex flex-1">
+    <AccordionPrimitive.Header className="flex min-w-0 flex-1">
       <AccordionPrimitive.Trigger
         ref={ref}
         className={cn(
-          "accordion-trigger group flex min-h-11 w-full flex-1 cursor-pointer items-center justify-between gap-3 rounded-md py-2 text-left text-sm font-semibold text-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&[data-state=open]>svg]:rotate-180",
+          "accordion-trigger group flex min-h-11 w-full min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 rounded-md py-2 text-left text-sm font-semibold text-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&[data-state=open]>svg]:rotate-180",
           className,
         )}
         {...props}
@@ -76,7 +76,7 @@ export function AccordionContent({
     <AccordionPrimitive.Content
       ref={ref}
       data-sorting={sorting ? "true" : undefined}
-      className="accordion-content overflow-hidden"
+      className={cn("accordion-content overflow-hidden", sorting && "hidden")}
       {...props}
     >
       <div className={cn("pb-4", className)}>{children}</div>

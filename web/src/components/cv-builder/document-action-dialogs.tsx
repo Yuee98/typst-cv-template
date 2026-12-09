@@ -35,15 +35,13 @@ export function DocumentActionDialogs({
   return (
     <>
       <RenamePromptModal
-        key={renameDialog ? `rename-${renameDialog.documentId}` : "rename-closed"}
-        open={!!renameDialog}
+        documentId={renameDialog?.documentId ?? null}
         currentTitle={renameDialog?.currentTitle ?? ""}
         onClose={onCloseRenameDialog}
         onSubmit={onSubmitRenameDialog}
       />
       <DuplicatePromptModal
-        key={duplicateDialog ? `duplicate-${duplicateDialog.documentId}` : "duplicate-closed"}
-        open={!!duplicateDialog}
+        documentId={duplicateDialog?.documentId ?? null}
         defaultTitle={duplicateDialog?.defaultTitle ?? ""}
         onClose={onCloseDuplicateDialog}
         onSubmit={onSubmitDuplicateDialog}

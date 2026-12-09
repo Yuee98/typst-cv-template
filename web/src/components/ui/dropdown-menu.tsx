@@ -49,15 +49,31 @@ function composeEventHandlers<T extends { defaultPrevented: boolean }>(
 export function DropdownMenu({
   children,
   modal = false,
+  onOpenChange,
   ...props
 }: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Root>) {
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
   const ctx = React.useMemo(() => ({ triggerRef }), []);
+
+  function handleOpenChange(open: boolean) {
+    onOpenChange?.(open);
+    if (!open) return;
+    // Reopening before an exit finishes reuses the content, so Radix's
+    // mount autofocus does not run again.
+    requestAnimationFrame(() => {
+      const trigger = triggerRef.current;
+      const focused = document.activeElement;
+      if (trigger?.getAttribute("aria-expanded") !== "true" || (focused !== trigger && focused !== document.body)) return;
+      const menuId = trigger.getAttribute("aria-controls");
+      if (menuId) document.getElementById(menuId)?.focus({ preventScroll: true });
+    });
+  }
+
   return (
     <DropdownMenuFocusContext.Provider value={ctx}>
       {/* Action menus keep the page's scroll owner unchanged, so sticky
           toolbars remain in place. Dialogs manage their own modal locking. */}
-      <DropdownMenuPrimitive.Root modal={modal} {...props}>{children}</DropdownMenuPrimitive.Root>
+      <DropdownMenuPrimitive.Root modal={modal} onOpenChange={handleOpenChange} {...props}>{children}</DropdownMenuPrimitive.Root>
     </DropdownMenuFocusContext.Provider>
   );
 }
@@ -98,6 +114,7 @@ export function DropdownMenuContent({
   align = "center",
   collisionPadding = 8,
   onCloseAutoFocus,
+  onInteractOutside,
   ref,
   ...props
 }: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content> & {
@@ -130,8 +147,14 @@ export function DropdownMenuContent({
 
   // Effect Event: reads refs but is only ever called from Radix's close
   // handler (not during render), so it stays compliant with react-hooks/refs.
-  const handleCloseAutoFocus = React.useEffectEvent(() => {
+  const handleCloseAutoFocus = React.useEffectEvent((event: Event) => {
     const trigger = ctx?.triggerRef.current;
+    const focusedPopup = document.activeElement?.closest('[role="dialog"][data-state="open"], [role="menu"][data-state="open"]');
+    // Selecting an item can open another surface during this menu's exit.
+    if (trigger?.getAttribute("aria-expanded") === "true" || (focusedPopup && !focusedPopup.contains(trigger ?? null))) {
+      event.preventDefault();
+      return;
+    }
     if (!trigger) return;
     if (closeModalityRef.current === "pointer") {
       // Runs synchronously inside FocusScope's setTimeout, *before* Radix
@@ -151,6 +174,12 @@ export function DropdownMenuContent({
         align={align}
         collisionPadding={collisionPadding}
         onCloseAutoFocus={composeEventHandlers(onCloseAutoFocus, handleCloseAutoFocus)}
+        onInteractOutside={composeEventHandlers(onInteractOutside, event => {
+          // The trigger owns toggling, even when a prior menu is still in its exit animation.
+          if (event.target instanceof Node && ctx?.triggerRef.current?.contains(event.target)) {
+            event.preventDefault();
+          }
+        })}
         className={cn(
           "dropdown-menu-content z-50 min-w-40 max-h-[calc(100vh-1rem)] max-w-[calc(100vw-1rem)] overflow-auto rounded-lg border border-border p-1 text-foreground shadow-lg outline-none dark:border-border-strong dark:shadow-2xl dark:shadow-black/50",
           className,

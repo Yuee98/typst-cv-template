@@ -60,7 +60,7 @@ function renderPersistence(storageKind: CvDocumentSummary["storageKind"] = "loca
     drafts.set(id, { data: cloneCvData(data), baseRevision: editingRevisions.get(id)! });
   });
   const handleStorageDeferredError = vi.fn().mockReturnValue(false);
-  const loadDataIntoForm = vi.fn();
+  const loadDataIntoForm = vi.fn(() => true);
   const onPersisted = vi.fn();
   const onError = vi.fn();
   const upsertDocumentSummary = vi.fn();
@@ -84,6 +84,7 @@ function renderPersistence(storageKind: CvDocumentSummary["storageKind"] = "loca
         tPersistence,
         activeDocument: active,
         activeDocumentId: active.id,
+        captureLoadedDocument: () => () => activeRef.current === active,
         clearDraft,
         form,
         handleStorageDeferredError,
@@ -119,7 +120,6 @@ function renderPersistence(storageKind: CvDocumentSummary["storageKind"] = "loca
         form,
         getDirtyBaseline: () => baseline.current,
         initializedRef,
-        onDirtyChange: setDirty,
         saveCurrentDocument: persistence.saveCurrentDocument,
         saveDraft,
         watchedData,
@@ -372,6 +372,7 @@ describe("useCvPersistence account-owned completion and saving state", () => {
     h.rerenderAccount("user-b", { ...h.summary, id: "b-cloud" });
     await act(async () => { finish({ data: sampleCvDataEn, summary: h.summary }); await pending; });
     expect(h.loadDataIntoForm).not.toHaveBeenCalled();
+    expect(h.clearDraft).not.toHaveBeenCalled();
     expect(h.onError).not.toHaveBeenCalled();
   });
 });
@@ -401,6 +402,11 @@ describe("useCvPersistence cloud and encrypted discard", () => {
     const loaded = cloneCvData(sampleCvDataEn);
     loaded.header.subtitle = "persisted value";
     h.adapter.load.mockResolvedValueOnce({ data: loaded, summary: h.summary, cloudRevision: "1" });
+    h.saveDraft(h.summary.id, sampleCvDataEn);
+    h.loadDataIntoForm.mockImplementationOnce(() => {
+      expect(h.drafts.has(h.summary.id)).toBe(true);
+      return true;
+    });
 
     await act(async () => {
       await h.result.current.persistence.discardChanges();
@@ -409,6 +415,33 @@ describe("useCvPersistence cloud and encrypted discard", () => {
     expect(h.adapter.load).toHaveBeenCalledWith(h.summary);
     expect(h.loadDataIntoForm).toHaveBeenCalledWith(h.summary.id, loaded, { cloudRevision: "1" });
     expect(h.clearDraft).toHaveBeenCalledTimes(storageKind === "cloud" ? 1 : 0);
+  });
+
+  it("keeps a cloud draft when reloading the persisted document fails", async () => {
+    const h = renderPersistence("cloud");
+    h.adapter.load.mockRejectedValueOnce(new Error("Cloud read failed"));
+    h.saveDraft(h.summary.id, sampleCvDataEn);
+
+    await act(async () => { await h.result.current.persistence.discardChanges(); });
+
+    expect(h.clearDraft).not.toHaveBeenCalled();
+    expect(h.loadDataIntoForm).not.toHaveBeenCalled();
+    expect(h.onError).toHaveBeenCalledWith("Cloud read failed");
+  });
+
+  it.each(["document switched", "form edited"] as const)("ignores a discard read when the %s in flight", async change => {
+    const h = renderPersistence("cloud", true);
+    const loaded = Promise.withResolvers<{ data: CvData; summary: CvDocumentSummary }>();
+    h.adapter.load.mockReturnValueOnce(loaded.promise);
+    h.saveDraft(h.summary.id, sampleCvDataEn);
+    let pending!: Promise<void>;
+    act(() => { pending = h.result.current.persistence.discardChanges(); });
+    if (change === "document switched") h.rerenderAccount(null, { ...h.summary, id: "other-document" });
+    else act(() => { h.result.current.form.setValue("header.subtitle", "A newer edit"); });
+    await act(async () => { loaded.resolve({ data: sampleCvDataEn, summary: h.summary }); await pending; });
+
+    expect(h.clearDraft).not.toHaveBeenCalled();
+    expect(h.loadDataIntoForm).not.toHaveBeenCalled();
   });
 
   it("keeps target state untouched when discard is deferred to the unlock modal", async () => {

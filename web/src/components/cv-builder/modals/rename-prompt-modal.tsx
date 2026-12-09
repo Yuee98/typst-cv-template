@@ -9,19 +9,21 @@ import { Input } from "@/components/ui/input";
 import { ModalDialog } from "@/components/ui/modal-dialog";
 
 export function RenamePromptModal({
-  open,
+  documentId,
   currentTitle,
   onClose,
   onSubmit,
 }: {
-  open: boolean;
+  documentId: string | null;
   currentTitle: string;
   onClose: () => void;
   onSubmit: (nextTitle: string) => void;
 }) {
   const t = useTranslations("CvDocumentActions");
   const inputRef = useRef<HTMLInputElement>(null);
-  const [value, setValue] = useState(currentTitle);
+  const [input, setInput] = useState({ documentId, value: currentTitle });
+  if (input.documentId !== documentId) setInput({ documentId, value: currentTitle });
+  const { value } = input;
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,7 +34,7 @@ export function RenamePromptModal({
 
   return (
     <ModalDialog
-      open={open}
+      open={documentId !== null}
       title={t("renameTitle")}
       closeLabel={t("close")}
       initialFocusRef={inputRef}
@@ -53,7 +55,7 @@ export function RenamePromptModal({
         <Input
           ref={inputRef}
           value={value}
-          onChange={(event) => setValue(event.target.value)}
+          onChange={(event) => setInput({ documentId, value: event.target.value })}
           onFocus={(event) => event.target.select()}
           placeholder={t("renamePlaceholder")}
           aria-label={t("renameTitle")}
