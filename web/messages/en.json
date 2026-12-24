@@ -24,6 +24,7 @@
   },
   "CvToolbar": {
     "openLibrary": "Open CV library",
+    "openPreview": "Open preview",
     "termsRequired": "Terms required",
     "syncing": "Syncing",
     "cloudIssue": "Cloud issue",
@@ -196,6 +197,7 @@
     "title": "Preview",
     "expandPreview": "Expand preview",
     "restoreLayout": "Restore layout",
+    "closePreview": "Close preview",
     "status": {
       "waiting": "Waiting",
       "loadingAssets": "Loading assets",

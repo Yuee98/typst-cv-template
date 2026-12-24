@@ -6,6 +6,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { FormProvider } from "react-hook-form";
 import { AppShell, Workspace } from "@/components/layout/app-shell";
 import { ResponsiveLibrary } from "@/components/layout/responsive-library";
+import { ResponsivePreview } from "@/components/layout/responsive-preview";
 import { Button } from "@/components/ui/button";
 import { CvEditor } from "@/components/cv-builder/editors";
 import { ExportMenu } from "@/components/cv-builder/export-menu";
@@ -16,7 +17,7 @@ import { ImportExportErrorModal } from "@/components/cv-builder/modals/import-ex
 import { TermsAcceptanceModal } from "@/components/cv-builder/modals/terms-acceptance-modal";
 import { DocumentActionDialogs } from "@/components/cv-builder/document-action-dialogs";
 import { CvLibrarySidebar } from "@/components/cv-builder/sidebar/cv-library-sidebar";
-import { PreviewPane } from "@/components/cv-builder/preview-pane";
+import { PreviewPane, TypstPrintPages } from "@/components/cv-builder/preview-pane";
 import { useCvBuilder } from "@/components/cv-builder/hooks/use-cv-builder";
 type PolishFlowProviderComponent = (props: Record<string, unknown> & {
   children: ReactNode;
@@ -41,23 +42,34 @@ function PolishBoundary({
 export function CvBuilder() {
   const t = useTranslations("CvBuilder");
   const tLibrary = useTranslations("CvLibrary");
+  const tPreview = useTranslations("PreviewPane");
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewDrawerFullscreen, setPreviewDrawerFullscreen] = useState(false);
   const [previewExpanded, setPreviewExpanded] = useState(false);
   const libraryTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const previewTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const dockedExpandRef = useRef<HTMLButtonElement | null>(null);
   const deleteRestoreFocusRef = useRef<HTMLElement | null>(null);
   const h = useCvBuilder();
+  function handleCollapseDockedLibrary() {
+    h.toggleLibraryCollapsed();
+    queueMicrotask(() => {
+      dockedExpandRef.current?.focus({ preventScroll: true });
+    });
+  }
   return <FormProvider {...h.form}>
       <PolishBoundary form={h.form} documentId={h.activeDocumentId} encrypted={h.activeDocument?.storageKind === "encrypted"} session={h.session} supabase={h.supabase} onRequestSignIn={() => h.authModal.openModal("signIn")}>
         <AppShell>
-        <CvToolbar session={h.session} cloudStatus={h.cloudStatus} termsStatus={h.termsGate.status} supabaseConfigured={h.supabaseConfigured} onOpenAuthModal={h.authModal.openModal} onSyncCloud={() => void h.refreshCloudDocuments()} onSignOut={() => void h.signOut()} libraryOpen={libraryOpen} onOpenLibrary={() => setLibraryOpen(true)} libraryTriggerRef={libraryTriggerRef} />
+        <CvToolbar session={h.session} cloudStatus={h.cloudStatus} termsStatus={h.termsGate.status} supabaseConfigured={h.supabaseConfigured} onOpenAuthModal={h.authModal.openModal} onSyncCloud={() => void h.refreshCloudDocuments()} onSignOut={() => void h.signOut()} libraryOpen={libraryOpen} onOpenLibrary={() => setLibraryOpen(true)} libraryTriggerRef={libraryTriggerRef} previewOpen={previewOpen} onOpenPreview={() => { setPreviewDrawerFullscreen(false); setPreviewOpen(true); }} previewTriggerRef={previewTriggerRef} showDockedExpand={h.libraryCollapsed && !previewExpanded} onExpandDockedLibrary={h.toggleLibraryCollapsed} dockedExpandRef={dockedExpandRef} expandLabel={tLibrary("expand")} />
         {h.libraryError && !libraryOpen && <div className="cv-app-content-inset shrink-0 print:hidden">
           <div role="alert" className="flex items-start justify-between gap-3 rounded-md border border-danger-border bg-danger-soft px-3 py-2 text-sm text-danger-foreground">
             <p>{h.libraryError}</p>
             <Button type="button" variant="ghost" size="icon" aria-label={tLibrary("dismiss")} onClick={() => h.setLibraryError(null)}><X /></Button>
           </div>
         </div>}
-        <Workspace previewExpanded={Boolean(h.activeDocumentId) && previewExpanded} library={<ResponsiveLibrary open={libraryOpen} onOpenChange={setLibraryOpen} triggerRef={libraryTriggerRef} title={tLibrary("title")}>
-          {docked => <CvLibrarySidebar documents={h.documents} activeDocumentId={h.activeDocumentId} collapsed={docked ? h.libraryCollapsed : false} inDrawer={!docked} cloudActionsEnabled={h.cloudActionsEnabled} error={libraryOpen ? h.libraryError : null} onToggleCollapsed={docked ? h.toggleLibraryCollapsed : () => setLibraryOpen(false)} onCreateEmpty={() => { setLibraryOpen(false); void h.createEmptyDocument(); }} onCreateSample={() => { setLibraryOpen(false); void h.createSampleDocument(); }} onImportFile={file => { setLibraryOpen(false); void h.importJson(file); }} onSelect={id => { setLibraryOpen(false); void h.selectDocument(id); }} onRename={id => void h.openRenameDialog(id)} onDuplicate={id => void h.openDuplicateDialog(id)} onReorder={h.reorderDocuments} onDelete={id => void h.openDeleteDialog(id)} onMoveToCloud={id => void h.moveToCloud(id)} onEnableEncryption={id => void h.openEnableEncryptionModal(id)} onDismissError={() => h.setLibraryError(null)} restoreFocusRef={deleteRestoreFocusRef} />}
+        <Workspace previewExpanded={Boolean(h.activeDocumentId) && previewExpanded} library={<ResponsiveLibrary open={libraryOpen} onOpenChange={setLibraryOpen} triggerRef={libraryTriggerRef} title={tLibrary("title")} collapsed={h.libraryCollapsed}>
+          {docked => <CvLibrarySidebar documents={h.documents} activeDocumentId={h.activeDocumentId} inDrawer={!docked} cloudActionsEnabled={h.cloudActionsEnabled} error={libraryOpen ? h.libraryError : null} onToggleCollapsed={docked ? handleCollapseDockedLibrary : () => setLibraryOpen(false)} onCreateEmpty={() => { setLibraryOpen(false); void h.createEmptyDocument(); }} onCreateSample={() => { setLibraryOpen(false); void h.createSampleDocument(); }} onImportFile={file => { setLibraryOpen(false); void h.importJson(file); }} onSelect={id => { setLibraryOpen(false); void h.selectDocument(id); }} onRename={id => void h.openRenameDialog(id)} onDuplicate={id => void h.openDuplicateDialog(id)} onReorder={h.reorderDocuments} onDelete={id => void h.openDeleteDialog(id)} onMoveToCloud={id => void h.moveToCloud(id)} onEnableEncryption={id => void h.openEnableEncryptionModal(id)} onDismissError={() => h.setLibraryError(null)} restoreFocusRef={deleteRestoreFocusRef} />}
         </ResponsiveLibrary>} editor={h.activeDocumentId ? <CvEditor actions={h.activeDocument?.storageKind !== "local" && <div className="flex items-center gap-1">
                       {h.isDirty && <Button type="button" variant="ghost" size="icon" onClick={() => void h.discardChanges()} title={t("discardChanges")}>
                           <RotateCcw />
@@ -84,17 +96,36 @@ export function CvBuilder() {
                   </div>
                 </div>
               </div>} preview={
-          <PreviewPane
-            svg={h.activeDocumentId ? h.svg : null}
-            status={h.activeDocumentId ? h.status : "idle"}
-            percent={h.activeDocumentId ? h.percent : null}
-            error={h.activeDocumentId ? h.previewError : null}
-            layout={h.activeDocumentId ? {
-              expanded: previewExpanded,
-              onToggle: () => setPreviewExpanded(expanded => !expanded),
-            } : undefined}
-            actions={<ExportMenu disabled={!h.exportReady} exportingFormat={h.exportingFormat} onDownloadPdf={() => void h.downloadPdf()} onExportTypstPackage={() => void h.exportTypstPackage()} onExportTypstSource={() => void h.exportTypstSource()} onExportJson={() => void h.exportDocument()} />}
-          />
+          <ResponsivePreview
+            open={previewOpen}
+            onOpenChange={setPreviewOpen}
+            fullscreen={previewDrawerFullscreen}
+            onFullscreenChange={setPreviewDrawerFullscreen}
+            triggerRef={previewTriggerRef}
+            title={tPreview("title")}
+            printContent={h.activeDocumentId ? <TypstPrintPages svg={h.svg} /> : null}
+          >
+            {({ docked, fullscreen }) => (
+              <PreviewPane
+                svg={h.activeDocumentId ? h.svg : null}
+                status={h.activeDocumentId ? h.status : "idle"}
+                percent={h.activeDocumentId ? h.percent : null}
+                error={h.activeDocumentId ? h.previewError : null}
+                inDrawer={!docked}
+                onClose={!docked ? () => setPreviewOpen(false) : undefined}
+                layout={docked
+                  ? (h.activeDocumentId ? {
+                      expanded: previewExpanded,
+                      onToggle: () => setPreviewExpanded(expanded => !expanded),
+                    } : undefined)
+                  : {
+                      expanded: fullscreen,
+                      onToggle: () => setPreviewDrawerFullscreen(value => !value),
+                    }}
+                actions={<ExportMenu disabled={!h.exportReady} exportingFormat={h.exportingFormat} onDownloadPdf={() => void h.downloadPdf()} onExportTypstPackage={() => void h.exportTypstPackage()} onExportTypstSource={() => void h.exportTypstSource()} onExportJson={() => void h.exportDocument()} />}
+              />
+            )}
+          </ResponsivePreview>
         } />
         <AuthModal open={!!h.authModal.mode} mode={h.authModal.mode ?? "signIn"} email={h.authModal.email} password={h.authModal.password} error={h.authModal.error} successMessage={h.authModal.successMessage} termsAccepted={h.authModal.termsAccepted} onEmailChange={h.authModal.setEmail} onPasswordChange={h.authModal.setPassword} onTermsAcceptedChange={h.authModal.setTermsAccepted} onSignIn={() => void h.signIn()} onSignUp={() => void h.signUp()} onGithubSignIn={() => void h.signInWithGithub()} onClose={h.authModal.closeModal} />
         <EncryptionModal open={!!h.encryptionModal.modalState} mode={h.encryptionModal.modalState?.mode ?? "unlock"} password={h.encryptionModal.password} error={h.encryptionModal.error} trustDevice={h.encryptionModal.trustDevice} confirming={h.encryptionModal.confirming} onPasswordChange={h.encryptionModal.setPassword} onTrustDeviceChange={h.encryptionModal.setTrustDevice} onSetError={h.encryptionModal.setError} onSetConfirming={h.encryptionModal.setConfirming} onSubmit={() => void h.encryptionModal.submit(h.handleEncryptionSubmit)} onClose={h.encryptionModal.closeModal} />

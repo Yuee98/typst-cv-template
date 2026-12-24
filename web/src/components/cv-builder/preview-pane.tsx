@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useMemo } from "react";
-import { AlertTriangle, CheckCircle2, Clock, Loader2, Maximize2, Minimize2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock, Loader2, Maximize2, Minimize2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -57,6 +57,22 @@ function StatusBadge({ status, label, percent }: { status: PreviewStatus; label:
 const PAGE_CLASS =
   "typst-page-shell bg-white shadow-[0_2px_8px_rgba(9,9,11,0.06),0_12px_32px_-8px_rgba(9,9,11,0.12)] ring-1 ring-black/[0.06] dark:brightness-[0.89] dark:shadow-[0_4px_16px_rgba(0,0,0,0.5),0_20px_48px_-12px_rgba(0,0,0,0.8)] dark:ring-white/10";
 
+export function TypstPrintPages({ svg }: { svg: string | null }) {
+  const pages = useMemo(() => splitTypstSvg(svg ?? ""), [svg]);
+  if (pages.length === 0) return null;
+  return (
+    <>
+      {pages.map((page, index) => (
+        <div
+          key={index}
+          className={PAGE_CLASS}
+          dangerouslySetInnerHTML={{ __html: page }}
+        />
+      ))}
+    </>
+  );
+}
+
 export function PreviewPane({
   svg,
   status,
@@ -64,6 +80,8 @@ export function PreviewPane({
   error,
   actions,
   layout,
+  inDrawer = false,
+  onClose,
 }: {
   svg: string | null;
   status: PreviewStatus;
@@ -71,6 +89,8 @@ export function PreviewPane({
   error: string | null;
   actions?: ReactNode;
   layout?: { expanded: boolean; onToggle: () => void };
+  inDrawer?: boolean;
+  onClose?: () => void;
 }) {
   const t = useTranslations("PreviewPane");
   const toggleLabel = t(layout?.expanded ? "restoreLayout" : "expandPreview");
@@ -95,7 +115,7 @@ export function PreviewPane({
               type="button"
               variant="ghost"
               size="icon"
-              className="preview-layout-toggle hidden"
+              className={cn("preview-layout-toggle", inDrawer ? "inline-flex" : "hidden")}
               aria-label={toggleLabel}
               title={toggleLabel}
               onClick={layout.onToggle}
@@ -103,9 +123,24 @@ export function PreviewPane({
               {layout.expanded ? <Minimize2 /> : <Maximize2 />}
             </Button>
           )}
+          {inDrawer && onClose && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={t("closePreview")}
+              title={t("closePreview")}
+              onClick={onClose}
+            >
+              <X />
+            </Button>
+          )}
         </div>
       }
-      className="preview-pane flex h-full flex-col overflow-hidden"
+      className={cn(
+        "preview-pane flex h-full flex-col overflow-hidden",
+        inDrawer && "rounded-none border-0 shadow-none",
+      )}
     >
       {error && (
         <div className="preview-error border-b border-danger-border bg-danger-soft px-4 py-3 text-sm leading-6 text-danger-foreground print:hidden">

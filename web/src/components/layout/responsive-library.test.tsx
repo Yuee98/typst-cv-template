@@ -55,7 +55,7 @@ function endAnimation(element: Element, animationName: string) {
   fireEvent(element, event);
 }
 
-function Harness({ initialOpen = false, handoff = false }: { initialOpen?: boolean; handoff?: boolean }) {
+function Harness({ initialOpen = false, handoff = false, collapsed = false }: { initialOpen?: boolean; handoff?: boolean; collapsed?: boolean }) {
   const [open, setOpen] = useState(initialOpen);
   const [otherOpen, setOtherOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -64,7 +64,7 @@ function Harness({ initialOpen = false, handoff = false }: { initialOpen?: boole
     <button ref={triggerRef} onClick={() => setOpen(true)}>Open library</button>
     <input aria-label="Editor draft" defaultValue="Unsaved editor content" />
     <output data-testid="open-state">{String(open)}</output>
-    <ResponsiveLibrary open={open} onOpenChange={setOpen} triggerRef={triggerRef} title="CV library">
+    <ResponsiveLibrary open={open} onOpenChange={setOpen} triggerRef={triggerRef} title="CV library" collapsed={collapsed}>
       {docked => <aside aria-label="Library content">
         <span>{docked ? "Docked library" : "Drawer library"}</span>
         {!docked && <button onClick={() => setOpen(false)}>Close library</button>}
@@ -195,5 +195,25 @@ describe("ResponsiveLibrary", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close library" }));
     await waitFor(() => expect(drawer.isConnected).toBe(false));
     await waitFor(() => expect(document.activeElement).toBe(screen.getByText("Open library")));
+  });
+
+  it("completely hides the docked sidebar when collapsed without disabling the mobile drawer", async () => {
+    media.matches = true;
+    const view = render(<Harness collapsed />);
+    const column = view.container.querySelector(".library-column")!;
+    expect(column.getAttribute("data-docked")).toBe("true");
+    expect(column.getAttribute("data-collapsed")).toBe("true");
+    expect(column.getAttribute("aria-hidden")).toBe("true");
+    expect(column.hasAttribute("inert")).toBe(true);
+    expect(screen.queryByRole("complementary")).toBeNull();
+
+    act(() => media.change(false));
+    expect(column.getAttribute("data-docked")).toBe("false");
+    expect(column.getAttribute("data-collapsed")).toBe("false");
+    expect(column.getAttribute("aria-hidden")).toBeNull();
+    expect(column.hasAttribute("inert")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Open library" }));
+    await screen.findByRole("dialog", { name: "CV library" });
+    expect(screen.getByText("Drawer library")).toBeTruthy();
   });
 });

@@ -81,21 +81,25 @@ async function seed(page: Page) {
 
 type Locale = "en" | "zh";
 const labels = {
-  en: { library: "Open CV library", header: "Header", ready: "Ready", actions: ["Theme", "Interface language", "GitHub", "Account"] },
-  zh: { library: "打开简历库", header: "页眉", ready: "就绪", actions: ["主题", "界面语言", "GitHub", "账户"] },
+  en: { library: "Open CV library", preview: "Open preview", closePreview: "Close preview", header: "Header", ready: "Ready", actions: ["Theme", "Interface language", "GitHub", "Account"] },
+  zh: { library: "打开简历库", preview: "打开预览", closePreview: "关闭预览", header: "页眉", ready: "就绪", actions: ["主题", "界面语言", "GitHub", "账户"] },
 } as const;
 
 const profileTab = (page: Page) => page.getByRole("tab", { name: "Profile. Drag to reorder section.", exact: true });
 const libraryTrigger = (page: Page) => page.getByRole("button", { name: "Open CV library", exact: true });
 const libraryDialog = (page: Page) => page.getByRole("dialog", { name: "CV Library", exact: true });
+const previewTrigger = (page: Page) => page.getByRole("button", { name: "Open preview", exact: true });
+const previewDialog = (page: Page) => page.getByRole("dialog", { name: "Preview", exact: true });
 
 async function boot(page: Page, locale: Locale = "en") {
   await page.goto(`/${locale}`);
   await page.evaluate(() => document.fonts.ready);
   await expect(page.getByRole("tab", { name: labels[locale].header, exact: true })).toBeVisible();
   await expect(page.locator('input[name="header.name"]')).toHaveValue("Responsive first");
-  await expect(page.getByRole("status", { name: labels[locale].ready, exact: true })).toBeVisible();
-  await expect.poll(() => page.locator(".preview-pane .typst-page-shell svg").count()).toBeGreaterThan(1);
+  if (await page.locator('.preview-column[data-docked="true"]').count() > 0) {
+    await expect(page.getByRole("status", { name: labels[locale].ready, exact: true })).toBeVisible();
+  }
+  await expect.poll(() => page.locator(".typst-page-shell svg").count()).toBeGreaterThan(1);
 }
 
 async function noHorizontalOverflow(page: Page) {
@@ -117,7 +121,7 @@ async function nonDocumentScrollers(page: Page, selector: string) {
   });
 }
 
-async function squareToolbar(page: Page, docked = false, locale: Locale = "en") {
+async function squareToolbar(page: Page, docked = false, locale: Locale = "en", bounded = true) {
   const header = page.locator("header.cv-toolbar");
   await expect(header).toHaveAttribute("data-wrapped", /^(true|false)$/);
   const wrapped = await header.getAttribute("data-wrapped") === "true";
@@ -125,13 +129,17 @@ async function squareToolbar(page: Page, docked = false, locale: Locale = "en") 
   // In one row the controls use display:contents, so they have no own box.
   const bounds = (await (wrapped ? controls : header).boundingBox())!;
   const right = [];
-  for (const name of labels[locale].actions) {
+  const actionNames = bounded ? labels[locale].actions : [...labels[locale].actions, labels[locale].preview];
+  for (const name of actionNames) {
     const button = page.getByRole("button", { name, exact: true });
     await expect(button).toBeVisible();
     const box = (await button.boundingBox())!;
     expect(Math.abs(box.width - 32)).toBeLessThanOrEqual(0.6);
     expect(Math.abs(box.height - 32)).toBeLessThanOrEqual(0.6);
     right.push(box);
+  }
+  if (bounded) {
+    await expect(page.getByRole("button", { name: labels[locale].preview, exact: true })).toBeHidden();
   }
   for (let i = 1; i < right.length; i++) {
     const gap = right[i].x - right[i - 1].x - right[i - 1].width;
@@ -271,7 +279,7 @@ test.describe("responsive local workspace", () => {
         await page.setViewportSize(viewport);
         await boot(page, locale);
         await page.evaluate(() => window.scrollTo(0, 0));
-        const layout = await squareToolbar(page, viewport.docked, locale);
+        const layout = await squareToolbar(page, viewport.docked, locale, viewport.bounded);
         await noHorizontalOverflow(page);
         const samples = [];
         for (let i = 0; i < 6; i++) {
@@ -287,7 +295,7 @@ test.describe("responsive local workspace", () => {
           await page.evaluate(() => window.scrollTo(0, 500));
           await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
           await stickyHeader(page, layout.wrapped, layout.header.height);
-          await squareToolbar(page, viewport.docked, locale);
+          await squareToolbar(page, viewport.docked, locale, viewport.bounded);
           await page.screenshot({ path: testInfo.outputPath(`header-${locale}-${viewport.width}-scrolled.png`) });
         }
         await evidence(testInfo, "header-layout.json", { locale, viewport, wrapped: layout.wrapped, height: layout.header.height, samples, resizeErrors });
@@ -301,13 +309,13 @@ test.describe("responsive local workspace", () => {
       await boot(page);
       await page.screenshot({ path: testInfo.outputPath("workspace.png"), fullPage: !viewport.bounded });
       await noHorizontalOverflow(page);
-      await squareToolbar(page, viewport.docked);
+      await squareToolbar(page, viewport.docked, "en", viewport.bounded);
       await expect(page.locator('a[href="#cv-preview"]')).toHaveCount(0);
       await expect(page.locator(".editor-column")).toHaveCount(1);
-      await expect(page.locator(".preview-pane")).toHaveCount(1);
       const editor = (await page.locator(".editor-column").boundingBox())!;
-      const preview = (await page.locator(".preview-column").boundingBox())!;
       if (viewport.bounded) {
+        await expect(page.locator(".preview-pane")).toHaveCount(1);
+        const preview = (await page.locator(".preview-column").boundingBox())!;
         expect(editor.x + editor.width).toBeLessThanOrEqual(preview.x + 1);
         expect(Math.abs(editor.y - preview.y)).toBeLessThanOrEqual(1);
         expect(editor.width).toBeGreaterThan(250);
@@ -315,8 +323,25 @@ test.describe("responsive local workspace", () => {
         expect(editor.height).toBeGreaterThan(viewport.height / 2);
         expect(Math.abs(editor.height - preview.height)).toBeLessThanOrEqual(1);
         expect(Math.max(editor.y + editor.height, preview.y + preview.height)).toBeLessThanOrEqual(viewport.height + 1);
-      } else expect(preview.y).toBeGreaterThanOrEqual(editor.y + editor.height - 1);
-      await evidence(testInfo, "workspace-layout.json", { viewport, editor, preview });
+        await evidence(testInfo, "workspace-layout.json", { viewport, editor, preview });
+      } else {
+        await expect(page.locator(".preview-column")).toBeHidden();
+        await expect(previewTrigger(page)).toBeVisible();
+        await previewTrigger(page).click();
+        const drawer = previewDialog(page);
+        await expect(drawer).toBeVisible();
+        await expect(drawer.locator(".typst-page-shell").first()).toBeVisible();
+        const expand = drawer.getByRole("button", { name: "Expand preview", exact: true });
+        await expand.click();
+        await expect(drawer).toHaveAttribute("data-fullscreen", "true");
+        await expect.poll(async () => (await drawer.boundingBox())!.width).toBeGreaterThanOrEqual(viewport.width - 1);
+        await drawer.getByRole("button", { name: "Restore layout", exact: true }).click();
+        await expect(drawer).toHaveAttribute("data-fullscreen", "false");
+        await drawer.getByRole("button", { name: "Close preview", exact: true }).click();
+        await expect(drawer).toBeHidden();
+        await expect(previewTrigger(page)).toBeFocused();
+        await evidence(testInfo, "workspace-layout.json", { viewport, editor, previewDrawer: true });
+      }
       if (viewport.docked) {
         await expect(libraryTrigger(page)).not.toBeVisible();
         await expect(page.getByRole("heading", { name: "CV Library", exact: true })).toBeVisible();
@@ -433,9 +458,8 @@ test.describe("responsive local workspace", () => {
       expect(Math.abs(after.scrollY - before.scrollY)).toBeLessThanOrEqual(1);
       expect(Math.abs(after.headerY - before.headerY)).toBeLessThanOrEqual(1);
     };
-    for (const name of ["Theme", "Interface language", "GitHub", "Account", "Export"]) {
+    for (const name of ["Theme", "Interface language", "GitHub", "Account"]) {
       const trigger = page.getByRole("button", { name, exact: true });
-      if (name === "Export") await trigger.scrollIntoViewIfNeeded();
       const before = await position();
       await trigger.click();
       const menu = page.getByRole("menu");
@@ -447,23 +471,35 @@ test.describe("responsive local workspace", () => {
       await expect(menu).toHaveCount(0);
       await expect(trigger).toBeFocused();
       await stable(before);
-      if (name !== "Export") {
-        await trigger.click();
-        // Click a fully visible editor field, without scrolling it into view.
-        // Nonmodal menu dismissal must not restore focus over this new target.
-        const fieldName = await page.locator("textarea").evaluateAll(elements => elements.find(element => {
-          const box = element.getBoundingClientRect();
-          return box.y >= 100 && box.y + box.height < window.innerHeight - 16 &&
-            document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === element;
-        })?.getAttribute("name"));
-        expect(fieldName).toBeTruthy();
-        const outside = page.locator(`textarea[name="${fieldName}"]`);
-        await outside.click();
-        await expect(menu).toHaveCount(0);
-        await expect(outside).toBeFocused();
-        await stable(before);
-      }
+      await trigger.click();
+      // Click a fully visible editor field, without scrolling it into view.
+      // Nonmodal menu dismissal must not restore focus over this new target.
+      const fieldName = await page.locator("textarea").evaluateAll(elements => elements.find(element => {
+        const box = element.getBoundingClientRect();
+        return box.y >= 100 && box.y + box.height < window.innerHeight - 16 &&
+          document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === element;
+      })?.getAttribute("name"));
+      expect(fieldName).toBeTruthy();
+      const outside = page.locator(`textarea[name="${fieldName}"]`);
+      await outside.click();
+      await expect(menu).toHaveCount(0);
+      await expect(outside).toBeFocused();
+      await stable(before);
     }
+    await previewTrigger(page).click();
+    await expect(previewDialog(page)).toBeVisible();
+    const exportButton = previewDialog(page).getByRole("button", { name: "Export", exact: true });
+    await exportButton.click();
+    await expect(page.getByRole("menu")).toBeInViewport();
+    await page.keyboard.press("ArrowDown");
+    expect(await page.getByRole("menu").evaluate(element => element.contains(document.activeElement))).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(previewDialog(page)).toBeVisible();
+    await expect(exportButton).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".preview-drawer")).toHaveCount(0);
+    await expect(previewTrigger(page)).toBeFocused();
     await page.evaluate(() => window.scrollTo(0, 500));
     await page.getByRole("button", { name: "Account", exact: true }).click();
     const login = page.getByRole("menuitem", { name: "Log in", exact: true });
@@ -518,7 +554,7 @@ test.describe("responsive local workspace", () => {
     await page.evaluate(() => window.scrollTo(0, 0));
     const header = page.locator("header.cv-toolbar");
     const originalHeight = (await header.boundingBox())!.height;
-    const layout = await squareToolbar(page);
+    const layout = await squareToolbar(page, false, "en", false);
     await page.screenshot({ path: testInfo.outputPath("phone-top.png") });
     const start = await page.evaluate(() => {
       const frames: number[] = [], longTasks: number[] = [];
@@ -549,40 +585,56 @@ test.describe("responsive local workspace", () => {
     expect(metrics.frameCount).toBeGreaterThan(10);
     expect(metrics.headerDomMutations).toEqual([]);
     await stickyHeader(page, layout.wrapped, originalHeight);
-    await squareToolbar(page);
+    await squareToolbar(page, false, "en", false);
     await page.screenshot({ path: testInfo.outputPath("phone-scrolled.png") });
     await evidence(testInfo, "scroll-performance.json", metrics);
     await noHorizontalOverflow(page);
   });
 
-  test("mobile preview keeps every page in one bounded vertical scroller and prints every page", async ({ page }, testInfo) => {
+  test("mobile preview opens in a right drawer with fullscreen toggle, scrolls independently, and prints every page", async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await boot(page);
-    const pane = page.locator(".preview-pane");
-    const pages = page.locator(".preview-pane .typst-page-shell");
-    const count = await pages.count();
+    const printPages = page.locator(".preview-print-mirror .typst-page-shell");
+    const count = await printPages.count();
     expect(count).toBeGreaterThan(1);
+
+    // Printing must include every A4 page even while the preview drawer is closed.
+    await page.emulateMedia({ media: "print" });
+    for (let i = 0; i < count; i++) await expect(printPages.nth(i)).toBeVisible();
+    const closedPdf = await page.pdf({ format: "A4", preferCSSPageSize: true, printBackground: true });
+    expect([...closedPdf.toString("latin1").matchAll(/\/Type\s*\/Page\b/g)]).toHaveLength(count);
+    await page.emulateMedia({ media: "screen" });
+
+    await previewTrigger(page).click();
+    const drawer = previewDialog(page);
+    await expect(drawer).toBeVisible();
+    const pages = drawer.locator(".preview-pane .typst-page-shell");
+    await expect(pages).toHaveCount(count);
     for (let i = 0; i < count; i++) await expect(pages.nth(i)).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Preview pages", includeHidden: true })).toHaveCount(0);
-    await pane.scrollIntoViewIfNeeded();
-    const box = (await pane.boundingBox())!;
-    expect(box.height).toBeLessThanOrEqual(Math.min(844 * 0.7, 48 * 16) + 2);
-    const surface = page.locator(".preview-scroll");
+
+    const surface = drawer.locator(".preview-scroll");
     const before = await page.evaluate(() => window.scrollY);
     const scrollBox = (await surface.boundingBox())!;
     await page.mouse.move(scrollBox.x + scrollBox.width / 2, scrollBox.y + Math.min(scrollBox.height / 2, 200));
     await page.mouse.wheel(0, 250);
     await expect.poll(() => surface.evaluate(element => element.scrollTop)).toBeGreaterThan(1);
     expect(Math.abs(await page.evaluate(() => window.scrollY) - before)).toBeLessThanOrEqual(1);
+
+    await drawer.getByRole("button", { name: "Expand preview", exact: true }).click();
+    await expect(drawer).toHaveAttribute("data-fullscreen", "true");
     await page.screenshot({ path: testInfo.outputPath("phone-preview.png") });
+    await drawer.getByRole("button", { name: "Restore layout", exact: true }).click();
+    await expect(drawer).toHaveAttribute("data-fullscreen", "false");
+
+    // Printing with the drawer open must still emit exact count (no duplication).
     await page.emulateMedia({ media: "print" });
-    for (let i = 0; i < count; i++) await expect(pages.nth(i)).toBeVisible();
-    const pdf = await page.pdf({ format: "A4", preferCSSPageSize: true, printBackground: true });
-    // Chromium emits explicit Page dictionary objects; this controlled fixture
-    // cannot inject PDF syntax. Count printed pages, rather than just CSS flags.
-    expect([...pdf.toString("latin1").matchAll(/\/Type\s*\/Page\b/g)]).toHaveLength(count);
+    const openPdf = await page.pdf({ format: "A4", preferCSSPageSize: true, printBackground: true });
+    expect([...openPdf.toString("latin1").matchAll(/\/Type\s*\/Page\b/g)]).toHaveLength(count);
     await page.emulateMedia({ media: "screen" });
-    await expect(page.locator(".typst-page-shell:visible")).toHaveCount(count);
+    await drawer.getByRole("button", { name: "Close preview", exact: true }).click();
+    await expect(page.locator(".preview-drawer")).toHaveCount(0);
+    await expect(previewTrigger(page)).toBeFocused();
   });
 
   test("resizing between docked, bounded, portrait and short-height layouts preserves form and selected tab", async ({ page }) => {
@@ -597,7 +649,7 @@ test.describe("responsive local workspace", () => {
       await expect(profileTab(page)).toHaveAttribute("aria-selected", "true");
       await expect(first).toHaveValue("Unsaved editor state survives viewport transitions.");
       await expect(page.locator(".editor-column")).toHaveCount(1);
-      await expect(page.locator(".preview-pane")).toHaveCount(1);
+      await expect(page.locator(".preview-column")).toHaveCount(1);
       expect(await selectedDocument(page)).toBe(firstId);
       await noHorizontalOverflow(page);
     }
@@ -648,10 +700,22 @@ test.describe("responsive local workspace", () => {
 
     await expand.click();
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.locator(".preview-layout-toggle")).toBeHidden();
+    await expect(page.locator(".preview-column")).toBeHidden();
+    await expect(previewTrigger(page)).toBeVisible();
     await expect(editor).toBeVisible();
-    await expect(previewPage).toBeVisible();
     await noHorizontalOverflow(page);
+
+    await page.setViewportSize({ width: 1536, height: 960 });
+    await restore.click();
+    await expect(library).toBeVisible();
+    await page.getByRole("button", { name: "Collapse CV library", exact: true }).click();
+    await expect(library).toBeHidden();
+    const expandLibrary = page.getByRole("button", { name: "Expand CV library", exact: true });
+    await expect(expandLibrary).toBeVisible();
+    await expect(expandLibrary).toBeFocused();
+    await expandLibrary.click();
+    await expect(library).toBeVisible();
+    await expect(page.locator(".library-sidebar")).toHaveCount(1);
   });
 
   test("confirming inline deletion keeps the editor near the removed row", async ({ page }) => {

@@ -24,6 +24,7 @@
   },
   "CvToolbar": {
     "openLibrary": "打开简历库",
+    "openPreview": "打开预览",
     "termsRequired": "需接受条款",
     "syncing": "同步中",
     "cloudIssue": "云端异常",
@@ -196,6 +197,7 @@
     "title": "预览",
     "expandPreview": "放大预览",
     "restoreLayout": "恢复布局",
+    "closePreview": "关闭预览",
     "status": {
       "waiting": "等待中",
       "loadingAssets": "加载资源",

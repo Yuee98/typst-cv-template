@@ -15,12 +15,11 @@ import { cn } from "@/lib/utils";
 import type { CvDocumentSummary } from "@/lib/cv/storage";
 import type { Locale } from "@/i18n/routing";
 
-import { CompactStorageMark, StorageBadge } from "./storage-indicator";
+import { StorageBadge } from "./storage-indicator";
 
 export function CvDocumentCard({
   document,
   selected,
-  collapsed,
   cloudActionsEnabled,
   onSelect,
   activatorRef,
@@ -34,7 +33,6 @@ export function CvDocumentCard({
 }: {
   document: CvDocumentSummary;
   selected: boolean;
-  collapsed: boolean;
   cloudActionsEnabled: boolean;
   onSelect: () => void;
   activatorRef: (node: HTMLButtonElement | null) => void;
@@ -47,32 +45,7 @@ export function CvDocumentCard({
   onDelete: () => void;
 }) {
   const t = useTranslations("CvDocumentCard");
-  const tStorage = useTranslations("StorageIndicator");
   const locale = useLocale() as Locale;
-
-  if (collapsed) {
-    return (
-      <button
-        type="button"
-        ref={activatorRef}
-        data-cv-card-select={document.id}
-        onClick={onSelect}
-        aria-current={selected ? "true" : undefined}
-        title={`${document.title} (${tStorage(document.storageKind)})`}
-        {...dragAttributes}
-        {...(dragListeners ?? {})}
-        className={cn(
-          "relative flex size-9 cursor-pointer items-center justify-center rounded-lg border text-foreground-muted transition-colors hover:bg-surface-hover",
-          selected
-            ? "border-accent-border bg-accent-soft text-accent-soft-foreground shadow-2xs ring-1 ring-accent/15 dark:ring-white/15"
-            : "border-border bg-surface dark:border-white/[0.08] dark:bg-white/[0.03]",
-        )}
-      >
-        <span className="text-sm font-semibold">{document.title.trim().charAt(0).toUpperCase() || t("fallbackInitial")}</span>
-        <CompactStorageMark storageKind={document.storageKind} />
-      </button>
-    );
-  }
 
   return (
     <div

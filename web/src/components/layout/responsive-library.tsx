@@ -23,12 +23,14 @@ export function ResponsiveLibrary({
   onOpenChange,
   triggerRef,
   title,
+  collapsed = false,
 }: {
   children: (docked: boolean) => ReactNode;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   triggerRef: RefObject<HTMLElement | null>;
   title: string;
+  collapsed?: boolean;
 }) {
   const docked = useSyncExternalStore(subscribeDocked, dockedSnapshot, () => false);
 
@@ -49,7 +51,9 @@ export function ResponsiveLibrary({
     });
   }
 
-  return <div className="library-column h-full min-h-0 shrink-0" data-docked={docked ? "true" : "false"}>
+  const dockedCollapsed = docked && collapsed;
+
+  return <div className="library-column h-full min-h-0 shrink-0" data-docked={docked ? "true" : "false"} data-collapsed={dockedCollapsed ? "true" : "false"} aria-hidden={dockedCollapsed ? true : undefined} inert={dockedCollapsed ? true : undefined}>
     {docked ? children(true) : <Root open={open} onOpenChange={onOpenChange}>
       <Portal>
         <Overlay data-library-overlay className={`${styles.overlay} fixed inset-0 z-50 bg-zinc-950/25 dark:bg-black/55 print:hidden`} />

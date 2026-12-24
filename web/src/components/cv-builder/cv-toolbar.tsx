@@ -1,7 +1,7 @@
 "use client";
 
 import type { Session } from "@supabase/supabase-js";
-import { Menu } from "lucide-react";
+import { Eye, Menu } from "lucide-react";
 import { useLayoutEffect, useRef, type Ref } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,13 @@ export function CvToolbar({
   libraryOpen,
   onOpenLibrary,
   libraryTriggerRef,
+  previewOpen = false,
+  onOpenPreview,
+  previewTriggerRef,
+  showDockedExpand = false,
+  onExpandDockedLibrary,
+  dockedExpandRef,
+  expandLabel,
 }: {
   session: Session | null;
   cloudStatus: CloudStatus;
@@ -40,6 +47,13 @@ export function CvToolbar({
   libraryOpen: boolean;
   onOpenLibrary: () => void;
   libraryTriggerRef: Ref<HTMLButtonElement>;
+  previewOpen?: boolean;
+  onOpenPreview?: () => void;
+  previewTriggerRef?: Ref<HTMLButtonElement>;
+  showDockedExpand?: boolean;
+  onExpandDockedLibrary?: () => void;
+  dockedExpandRef?: Ref<HTMLButtonElement>;
+  expandLabel?: string;
 }) {
   const t = useTranslations("CvToolbar");
   const headerRef = useRef<HTMLElement | null>(null);
@@ -59,7 +73,9 @@ export function CvToolbar({
     const measure = () => {
       if (!active) return;
       const style = getComputedStyle(header);
-      const menu = header.querySelector<HTMLElement>(".library-trigger");
+      const menu = Array.from(
+        header.querySelectorAll<HTMLElement>(".library-trigger, .library-expand-trigger"),
+      ).find((element) => element.getBoundingClientRect().width > 0);
       const menuWidth = menu?.getBoundingClientRect().width ?? 0;
       const textWidth = Math.max(...Array.from(brand.querySelectorAll<HTMLElement>("h1, p"), element => element.scrollWidth));
       const brandWidth = logo.getBoundingClientRect().width + parseFloat(getComputedStyle(brand).columnGap) + textWidth;
@@ -97,7 +113,7 @@ export function CvToolbar({
       observer.disconnect();
       document.fonts.removeEventListener("loadingdone", scheduleMeasure);
     };
-  }, []);
+  }, [showDockedExpand]);
   return (
     <Toolbar ref={headerRef} className="cv-toolbar app-toolbar-surface">
       <ToolbarTitle />
@@ -105,6 +121,11 @@ export function CvToolbar({
         <Button ref={libraryTriggerRef} type="button" variant="ghost" size="icon" className="library-trigger" aria-label={t("openLibrary")} title={t("openLibrary")} aria-haspopup="dialog" aria-expanded={libraryOpen} onClick={onOpenLibrary}>
           <Menu />
         </Button>
+        {showDockedExpand && onExpandDockedLibrary && (
+          <Button ref={dockedExpandRef} type="button" variant="ghost" size="icon" className="library-expand-trigger" aria-label={expandLabel ?? t("openLibrary")} title={expandLabel ?? t("openLibrary")} onClick={onExpandDockedLibrary}>
+            <Menu />
+          </Button>
+        )}
       <ToolbarGroup>
         <ThemeToggle />
         <LocaleSwitcher />
@@ -118,6 +139,22 @@ export function CvToolbar({
           onSyncCloud={onSyncCloud}
           onSignOut={onSignOut}
         />
+        {onOpenPreview && (
+          <Button
+            ref={previewTriggerRef}
+            type="button"
+            variant="secondary"
+            size="icon"
+            className="preview-trigger"
+            aria-label={t("openPreview")}
+            title={t("openPreview")}
+            aria-haspopup="dialog"
+            aria-expanded={previewOpen}
+            onClick={onOpenPreview}
+          >
+            <Eye />
+          </Button>
+        )}
       </ToolbarGroup>
       </div>
     </Toolbar>

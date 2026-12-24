@@ -33,7 +33,7 @@ export function Workspace({
       {library}
       <div className="workspace-panes flex min-w-0 flex-1 flex-wrap gap-4">
         <div id="cv-editor" tabIndex={-1} className="editor-column min-w-0 outline-none">{editor}</div>
-        <div id="cv-preview" tabIndex={-1} className="preview-column min-w-0 outline-none">{preview}</div>
+        {preview}
       </div>
     </div>
   );
