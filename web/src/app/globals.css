@@ -396,6 +396,10 @@ body:has(.cv-app-shell) {
   }
 }
 
+.admin-shell {
+  scrollbar-gutter: stable;
+}
+
 .admin-shell-inner {
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }

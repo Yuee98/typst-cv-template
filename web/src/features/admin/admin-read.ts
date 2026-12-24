@@ -34,6 +34,15 @@ class ReadError extends Error {
   }
 }
 const freshFor = (section: AdminSection) => ["controls"].includes(section) ? 0 : 30_000;
+function isFreshCachedRead(
+  query: { state: { status: string; data: unknown; isInvalidated: boolean; dataUpdatedAt: number } } | undefined,
+  section: AdminSection
+): boolean {
+  const staleTime = freshFor(section);
+  if (!query || staleTime <= 0) return false;
+  if (query.state.status !== "success" || query.state.data === undefined || query.state.isInvalidated) return false;
+  return Date.now() - query.state.dataUpdatedAt < staleTime;
+}
 const ownerKey = (project: string, actor: AdminSession) => ["admin", project, actor.session?.user.id ?? "signed-out", actor.epoch] as const;
 const scopeKey = (project: string, actor: AdminSession) => [...ownerKey(project, actor), "scope"] as const;
 const commitEpochPrefix = (project: string, actor: AdminSession) => [...ownerKey(project, actor), "commit-epochs"] as const;
@@ -87,7 +96,12 @@ export function useAdminRead(client: SupabaseClient | null, project: string, act
     loading: false
   });
   const scope = queryClient.getQueryData<Scope>(scopeKey(project, actor));
-  const cached = scope ? queryClient.getQueryData<AdminRead>(adminReadKey(project, actor, scope.instanceId, params)) : undefined;
+  const cachedQuery = scope ? queryClient.getQueryCache().find<AdminRead>({
+    queryKey: adminReadKey(project, actor, scope.instanceId, params),
+    exact: true
+  }) : undefined;
+  const cached = cachedQuery?.state.data;
+  const cachedFresh = isFreshCachedRead(cachedQuery, params.section);
   const cachedResult = useMemo(() => cached && scope ? {
     ...cached,
     context: scope.context
@@ -107,7 +121,12 @@ export function useAdminRead(client: SupabaseClient | null, project: string, act
     const current = () => active && isCurrentAdminSession(client, actor);
     const requested = JSON.parse(signature) as AdminReadParams;
     const initialScope = queryClient.getQueryData<Scope>(scopeKey(project, actor));
-    const initialData = initialScope ? queryClient.getQueryData<AdminRead>(adminReadKey(project, actor, initialScope.instanceId, requested)) : undefined;
+    const initialQuery = initialScope ? queryClient.getQueryCache().find<AdminRead>({
+      queryKey: adminReadKey(project, actor, initialScope.instanceId, requested),
+      exact: true
+    }) : undefined;
+    const initialData = initialQuery?.state.data;
+    const initialFresh = isFreshCachedRead(initialQuery, requested.section);
     async function load(retried = false): Promise<AdminRead> {
       const observedEpochs = queryClient.getQueriesData<CommitEpochs>({ queryKey: commitEpochPrefix(project, actor) });
       const before = queryClient.getQueryData<Scope>(scopeKey(project, actor));
@@ -217,7 +236,7 @@ export function useAdminRead(client: SupabaseClient | null, project: string, act
           context: initialScope!.context
         } : null,
         error: null,
-        loading: true
+        loading: !initialFresh
       });
       void load().then(result => {
         if (current()) setState({
@@ -277,8 +296,9 @@ export function useAdminRead(client: SupabaseClient | null, project: string, act
   const visible = state.owner === actor && state.params === signature ? state : null;
   return {
     result: visible?.result ?? cachedResult,
+    scopeContext: scope?.context ?? null,
     error: visible?.error ?? null,
-    loading: enabled && (visible?.loading ?? Boolean(actor.session)),
+    loading: enabled && (visible ? visible.loading : Boolean(actor.session) && !cachedFresh),
     refreshRead,
     refreshAfterMutation
   };

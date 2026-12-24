@@ -507,6 +507,28 @@ describe("Admin business-page identity and dialog lifetime", () => {
     });
     expect(link.getAttribute("referrerpolicy")).toBe("no-referrer");
   });
+  it("keeps the environment badge and disabled New button stable while switching tabs, then clears both on FORBIDDEN", async () => {
+    const app = view(<AdminApp locale="en" section="configurations" />);
+    await screen.findByRole("heading", { name: configuration.name });
+    expect(document.querySelector('[data-environment="LOCAL"]')).toBeTruthy();
+
+    let release!: () => void;
+    gate = new Promise(done => { release = done; });
+    app.rerender(<AdminApp locale="en" section="rules" />);
+    expect(document.querySelector('[data-environment="LOCAL"]')).toBeTruthy();
+    const newButton = screen.getByRole("button", { name: "New" }) as HTMLButtonElement;
+    expect(newButton.disabled).toBe(true);
+
+    await act(async () => { gate = null; release(); });
+    await screen.findByRole("heading", { name: "Other periods" });
+    expect(newButton.disabled).toBe(false);
+
+    rejectRead = true;
+    app.rerender(<AdminApp locale="en" section="disclosures" />);
+    await screen.findByText("FORBIDDEN");
+    expect(document.querySelector('[data-environment]')).toBeNull();
+    expect(screen.queryByRole("button", { name: "New" })).toBeNull();
+  });
   it("uses the clean OAuth callback after session restoration fails or is absent", async () => {
     getSession.mockResolvedValueOnce({
       data: {

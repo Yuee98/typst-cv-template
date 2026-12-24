@@ -687,4 +687,40 @@ describe("Admin read lifetime and cache isolation", () => {
     } finally { vi.useRealTimers(); }
   });
 
+  it("keeps fresh cached reads non-loading, exposes scopeContext on cold reads, and keeps controls/invalidated reads loading", async () => {
+    const h = harness({ section: "configurations", kind: "configurations" });
+    await done(h);
+    const pendingRules = deferred<Response>();
+    vi.mocked(fetch).mockImplementationOnce(() => pendingRules.promise);
+    h.go({ section: "rules", kind: "rules" });
+    expect(h.result.current.read.loading).toBe(true);
+    expect(h.result.current.read.result).toBeNull();
+    expect(h.result.current.read.scopeContext?.environment).toBe("LOCAL");
+    act(() => pendingRules.resolve(response("rule-row")));
+    await done(h);
+
+    h.go({ section: "configurations", kind: "configurations" });
+    expect(h.result.current.read.loading).toBe(false);
+    expect(h.result.current.read.result?.data).toEqual({
+      records: [{ label: "row" }],
+      next_cursor: null
+    });
+
+    const pendingControls = deferred<Response>();
+    vi.mocked(fetch).mockImplementationOnce(() => pendingControls.promise);
+    h.go({ section: "controls", kind: "controls" });
+    expect(h.result.current.read.loading).toBe(true);
+    expect(h.result.current.read.scopeContext?.environment).toBe("LOCAL");
+    act(() => pendingControls.resolve(response("controls", instance1, "1", null)));
+    await done(h);
+
+    invalidateAdminReads(h.queryClient, project, h.result.current.actor, "configurations");
+    const pendingInvalidated = deferred<Response>();
+    vi.mocked(fetch).mockImplementationOnce(() => pendingInvalidated.promise);
+    h.go({ section: "configurations", kind: "configurations" });
+    expect(h.result.current.read.loading).toBe(true);
+    act(() => pendingInvalidated.resolve(response("fresh-row")));
+    await done(h);
+  });
+
 });

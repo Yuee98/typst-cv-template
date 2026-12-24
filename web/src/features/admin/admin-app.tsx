@@ -83,6 +83,7 @@ export default function AdminApp({
   const view = read.result ?? (!denied && presentation?.owner === owner ? presentation.result : null),
     ready = Boolean(read.result && !read.loading && !read.error);
   const context = view?.context ?? null,
+    shellContext = context ?? (!denied ? read.scopeContext : null),
     data = view?.data;
   const records = data && typeof data === "object" && "records" in data ? (data as {
     records: AdminRecord[];
@@ -136,23 +137,34 @@ export default function AdminApp({
     ...currentSelection,
     dialog: null
   });
-  return <AdminShell locale={locale} t={t} section={section} environment={context?.environment} accountEmail={session.user.email} onSignOut={() => void client.auth.signOut()}>
-    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-base font-semibold">{t[section]}</h2><div className="flex gap-2"><Button variant="secondary" disabled={busy} onClick={read.refreshRead}>{l("Refresh", "刷新")}</Button>{mayCreate && context && <Button disabled={!ready} onClick={() => setSelection({
-          ...currentSelection,
-          dialog: {
-            owner: dialogOwner,
-            record: null,
-            mode: "create"
-          }
-        })}>{l("New", "新建")}</Button>}</div></div>
-    {busy && <p role="status" className="text-sm text-foreground-muted">{l("Loading…", "正在加载…")}</p>}
+  return <AdminShell locale={locale} t={t} section={section} environment={shellContext?.environment} accountEmail={session.user.email} onSignOut={() => void client.auth.signOut()}>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <h2 className="text-base font-semibold">{t[section]}</h2>
+        {busy && <span role="status" className="inline-flex items-center gap-1.5 text-xs text-foreground-muted"><Loader2 className="size-3.5 animate-spin" aria-hidden="true" />{l("Loading…", "正在加载…")}</span>}
+      </div>
+      <div className="flex gap-2">
+        <Button variant="secondary" disabled={busy} onClick={read.refreshRead}>{l("Refresh", "刷新")}</Button>
+        {mayCreate && shellContext && <Button disabled={!ready || !context} onClick={() => {
+          if (!context) return;
+          setSelection({
+            ...currentSelection,
+            dialog: {
+              owner: dialogOwner,
+              record: null,
+              mode: "create"
+            }
+          });
+        }}>{l("New", "新建")}</Button>}
+      </div>
+    </div>
     {error && <p role="alert" className="rounded-lg bg-danger-soft p-3 text-sm text-danger-foreground">{error}</p>}
+    {shellContext && section === "usage" && <div className="flex gap-2">{[["analytics", l("Statistics", "统计")], ["requests", l("Requests", "请求")]].map(([value, label]) => <Button key={value} variant={currentSelection.kind === value ? "default" : "secondary"} disabled={!ready} onClick={() => choose(value)}>{label}</Button>)}</div>}
+    {shellContext && section === "users" && <div className="flex flex-wrap gap-2">{[["accounts", l("Accounts", "账户")], ["members", l("Administrators", "管理员")], ["allowed_users", l("Allowed AI accounts", "AI 允许账户")]].map(([value, label]) => <Button key={value} variant={currentSelection.kind === value ? "default" : "secondary"} disabled={!ready} onClick={() => choose(value)}>{label}</Button>)}</div>}
+    {shellContext && section === "audit" && <label className="block space-y-1.5 text-sm"><span className="block text-xs font-medium text-foreground-muted">{l("Record type", "记录类型")}</span><select disabled={!ready} className="h-9 max-w-full cursor-pointer rounded-md border border-border bg-surface px-3 text-sm text-foreground shadow-2xs outline-none transition-colors hover:border-border-strong focus:border-foreground/45 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/[0.08] dark:bg-[#09090c] dark:hover:border-white/[0.15] dark:focus:border-white/35" value={currentSelection.kind} onChange={event => choose(event.target.value)}>{[["configurations", l("Configurations", "配置")], ["prices", l("Prices", "价格")], ["rules", l("Time rules", "时间规则")], ["rule_members", l("Rule options", "规则选项")], ["runtime_control", l("Runtime controls", "运行控制")], ["allowed_users", l("Allowed accounts", "允许账户")], ["documents", l("Legal documents", "法律文档")], ["acceptances", l("Acceptance records", "同意记录")], ["members", l("Administrators", "管理员")]].map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>}
     {context && <section key={`${owner}:${context.database_instance_id}`} hidden={!ready} aria-busy={!ready}>
       <fieldset disabled={!ready} className="min-w-0 space-y-5">
         {section === "controls" ? <><AdminRuntimeControls client={client} actor={actor} context={context} locale={locale} enabled={ready} onCommitted={read.refreshAfterMutation} /></> : <>
-          {section === "usage" && <div className="flex gap-2">{[["analytics", l("Statistics", "统计")], ["requests", l("Requests", "请求")]].map(([value, label]) => <Button key={value} variant={currentSelection.kind === value ? "default" : "secondary"} onClick={() => choose(value)}>{label}</Button>)}</div>}
-          {section === "users" && <div className="flex flex-wrap gap-2">{[["accounts", l("Accounts", "账户")], ["members", l("Administrators", "管理员")], ["allowed_users", l("Allowed AI accounts", "AI 允许账户")]].map(([value, label]) => <Button key={value} variant={currentSelection.kind === value ? "default" : "secondary"} onClick={() => choose(value)}>{label}</Button>)}</div>}
-          {section === "audit" && <label className="block space-y-1.5 text-sm"><span className="block text-xs font-medium text-foreground-muted">{l("Record type", "记录类型")}</span><select className="h-9 max-w-full cursor-pointer rounded-md border border-border bg-surface px-3 text-sm text-foreground shadow-2xs outline-none transition-colors hover:border-border-strong focus:border-foreground/45 dark:border-white/[0.08] dark:bg-[#09090c] dark:hover:border-white/[0.15] dark:focus:border-white/35" value={currentSelection.kind} onChange={event => choose(event.target.value)}>{[["configurations", l("Configurations", "配置")], ["prices", l("Prices", "价格")], ["rules", l("Time rules", "时间规则")], ["rule_members", l("Rule options", "规则选项")], ["runtime_control", l("Runtime controls", "运行控制")], ["allowed_users", l("Allowed accounts", "允许账户")], ["documents", l("Legal documents", "法律文档")], ["acceptances", l("Acceptance records", "同意记录")], ["members", l("Administrators", "管理员")]].map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>}
           {section === "usage" && currentSelection.kind === "analytics" ? <UsageStatistics key={`${owner}:${context.database_instance_id}`} data={data as {
             global_quota: AdminRecord[];
             configurations: AdminRecord[];

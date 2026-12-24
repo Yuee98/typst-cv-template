@@ -64,9 +64,9 @@ export function AdminShell({
               {/* The same small site icon is used on the editor and Admin. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/icon.svg" alt="" aria-hidden="true" className="size-8 shrink-0 rounded-lg shadow-xs sm:size-9" />
-              <div className="min-w-0">
+              <div className="flex min-w-0 items-center gap-2">
                 <h1 className="truncate text-base font-semibold text-foreground">{t.brand}</h1>
-                {environment && <span data-environment={environment} aria-label={environmentLabel} title={environmentLabel} className="inline-flex max-w-full rounded-full border border-border bg-surface px-2 py-0.5 text-[10px] font-medium leading-none text-foreground-muted">{environmentDisplay}</span>}
+                {environment && <span data-environment={environment} aria-label={environmentLabel} title={environmentLabel} className="inline-flex shrink-0 rounded-full border border-border bg-surface px-2 py-0.5 text-[10px] font-medium leading-none text-foreground-muted">{environmentDisplay}</span>}
               </div>
             </div>
             <ToolbarGroup>
